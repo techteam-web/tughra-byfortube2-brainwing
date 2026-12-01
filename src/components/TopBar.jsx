@@ -7,7 +7,7 @@ export function Logo({ compact = false }) {
   return (
     <Link to="/" className="flex items-center gap-2.5 rounded-full pr-2" aria-label="Tughra Royale — Home">
       {/* A little smaller on narrow laptops, where the menu needs the room. */}
-      <img src="/media/tughra-mark-gold.png" alt="" className={compact ? 'h-8 w-auto' : 'h-9 w-auto xl:h-11'} />
+      <img src="/media/tughra-mark-gold.svg" alt="" className={compact ? 'h-8 w-auto' : 'h-9 w-auto xl:h-11'} />
       <span className={`whitespace-nowrap font-display font-semibold tracking-[0.16em] text-ink ${compact ? 'text-[14px]' : 'text-[14px] xl:text-[16px]'}`}>
         TUGHRA ROYALE
       </span>

@@ -58,14 +58,12 @@ const CATEGORIES_RAW = [
           [72.82626, 18.98131], [72.82572, 18.98152], [72.82536, 18.98168], [72.82476, 18.9819], [72.82443, 18.98208],
         ],
       },
-      // The nearest Coastal Road access, at Haji Ali (the Worli access is about 8 km away). The route
-      // follows the client's: north to Sant Gadge Maharaj Chowk (Saat Rasta), west along Keshavrao Khadye Marg,
-      // Dr E Moses Marg and Keshavrao Khadye Marg to Lala Lajpatrai Marg, then up to the ramp. The drive
-      // figures were supplied by the client.
+      // The Coastal Road access point the client gave, just past Sant Gadge Maharaj Chowk (Saat Rasta). The
+      // route runs north to the chowk and turns onto the access road. The drive figures were supplied by the client.
       {
         name: 'Coastal Road',
         note: 'Haji Ali Access via Saat Rasta',
-        at: [72.81291, 18.98043],
+        at: [72.82495684214764, 18.980687913041816],
         trip: { drive: { km: 1, minutes: 3 } },
         path: [
           [72.82247, 18.97219], [72.82239, 18.97214], [72.82231, 18.97209], [72.82209, 18.97199], [72.82201, 18.97196],
@@ -73,14 +71,11 @@ const CATEGORIES_RAW = [
           [72.82295, 18.97417], [72.82305, 18.97436], [72.82358, 18.97568], [72.82372, 18.97615], [72.82395, 18.97691],
           [72.82413, 18.97778], [72.82421, 18.97817], [72.82438, 18.97841], [72.82482, 18.9789], [72.825, 18.97911],
           [72.82527, 18.9794], [72.82575, 18.97994], [72.82649, 18.98076], [72.82638, 18.98098], [72.82584, 18.98089],
-          [72.82562, 18.98083], [72.82489, 18.98073], [72.82473, 18.9806], [72.82463, 18.98055], [72.82427, 18.98048],
-          [72.82417, 18.9804], [72.82403, 18.98037], [72.82381, 18.98035], [72.82365, 18.98029], [72.82222, 18.98022],
-          [72.82191, 18.98], [72.82119, 18.97988], [72.81959, 18.97975], [72.81929, 18.97957], [72.81198, 18.97816],
-          [72.81122, 18.97811], [72.81206, 18.97935],
+          [72.82562, 18.98083],
         ],
       },
       // Drive figures for the Sea Link and CSMT were supplied by the client; the roads come from routing.
-      { name: 'Bandra-Worli Sea Link', note: 'Worli Entry', at: [72.8166773658634, 19.034111515735727], trip: { drive: { km: 7.8, minutes: 17 } } },
+      { name: 'Bandra-Worli Sea Link', note: 'Worli Entry', at: [72.81326584277458, 19.004502448937217], trip: { drive: { km: 7.8, minutes: 17 } } },
       { name: 'CSMT', note: 'Central & Harbour Lines', at: [72.8357071761353, 18.94015117385], trip: { drive: { km: 6.3, minutes: 15 } } },
       { name: 'Airport Terminal 2', note: 'International & Domestic Flights', at: [72.87340451300028, 19.103820561169737], trip: { drive: { km: 22.5, minutes: 32 } } },
     ],
@@ -91,7 +86,7 @@ const CATEGORIES_RAW = [
     places: [
       MUMBAI_CENTRAL_STATION,
       { name: 'Haji Ali Dargah', note: 'Shrine in the Sea', at: [72.80899889768484, 18.98282067840381] },
-      { name: 'Mahalaxmi Racecourse', note: 'Racecourse & Open Grounds', at: [72.81982577354225, 18.984780548806043] },
+      { name: 'Mahalaxmi Racecourse', note: 'Racecourse & Open Grounds', at: [72.81943518650789, 18.98190812658758] },
       { name: 'Girgaum Chowpatty', note: 'Seafront Beach', at: [72.81462368338347, 18.954420255468246] },
       { name: 'Hanging Gardens', note: 'Malabar Hill Gardens', at: [72.804904, 18.956692] },
       { name: 'Marine Drive', note: 'Queen’s Necklace Promenade', at: [72.82263750445065, 18.944011065877188] },
@@ -107,9 +102,7 @@ const CATEGORIES_RAW = [
       { name: 'NSCI', note: 'National Sports Club of India', at: [72.8154749, 18.985961] },
       { name: 'Breach Candy Club', note: 'Swimming & Sports Club', at: [72.8040316, 18.9718962] },
       { name: 'Willingdon Sports Club', note: 'Golf & Sports Club', at: [72.815949, 18.9763497] },
-      { name: 'Royal Western India Turf Club', note: 'Racing & Members’ Club, Mahalaxmi', at: [72.81982577354225, 18.984780548806043] },
-      { name: 'P. J. Hindu Gymkhana', note: 'Sports Club, Marine Drive', at: [72.8225873, 18.9470597] },
-      { name: 'Islam Gymkhana', note: 'Sports Club, Marine Drive', at: [72.822897, 18.9457278] },
+      { name: 'Royal Western India Turf Club', note: 'Racing & Members’ Club, Mahalaxmi', at: [72.81943518650789, 18.98190812658758] },
       { name: 'Parsi Gymkhana', note: 'Sports Club, Marine Drive', at: [72.8234801, 18.9447977] },
       { name: 'Cricket Club of India', note: 'Brabourne Stadium, Churchgate', at: [72.8245471, 18.9314256] },
       { name: 'Bombay Gymkhana', note: 'Sports Club, Fort', at: [72.8311129, 18.9371301] },
@@ -138,7 +131,7 @@ const CATEGORIES_RAW = [
       { name: 'ITC Grand Central', note: 'Luxury Hotel', at: [72.83872472124136, 18.999144728750828], trip: { drive: { minutes: 9 } } },
       { name: 'The Oberoi Mumbai', note: 'Luxury Hotel', at: [72.820585, 18.926984] },
       { name: 'Trident Nariman Point', note: 'Seafront Hotel', at: [72.821126, 18.927838] },
-      { name: 'The Taj Mahal Palace', note: 'Heritage Hotel', at: [72.83319317372491, 18.92169981272087], trip: { drive: { minutes: 16 } } },
+      { name: 'Taj Mahal Tower', note: 'Heritage Hotel', at: [72.83319317372491, 18.92169981272087], trip: { drive: { minutes: 16 } } },
     ],
   },
   {
@@ -274,7 +267,7 @@ export const VIEW_LANDMARKS = [
   // The open sea off the Mahalakshmi coast, left of Haji Ali in the view. It names an area, so it is
   // shown just above the horizon and without a distance.
   { label: 'Arabian Sea', at: [72.79929, 18.98076], dot: 'gold', placeId: null, area: true },
-  { label: 'Mahalaxmi Racecourse', at: [72.81982577354225, 18.984780548806043], dot: 'blue', placeId: 'landmarks:Mahalaxmi Racecourse' },
+  { label: 'Mahalaxmi Racecourse', at: [72.81943518650789, 18.98190812658758], dot: 'blue', placeId: 'landmarks:Mahalaxmi Racecourse' },
   { label: 'Haji Ali Dargah', at: [72.80899889768484, 18.98282067840381], dot: 'blue', placeId: 'landmarks:Haji Ali Dargah' },
   { label: 'Marine Drive', at: [72.82263750445065, 18.944011065877188], dot: 'blue', placeId: 'landmarks:Marine Drive' },
 ]

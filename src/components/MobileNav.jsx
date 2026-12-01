@@ -85,7 +85,7 @@ export function MobileHeader({ children, className = '', book = true }) {
   return (
     <div className={`pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-between gap-2 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] xs:px-4 land:pt-[max(0.375rem,env(safe-area-inset-top))] ${className}`}>
       <Link to="/" className="glass pointer-events-auto flex items-center gap-2 rounded-full py-1 pl-2 pr-3.5 land:py-0.5" aria-label="Tughra Royale — Home">
-        <img src="/media/tughra-mark-gold.png" alt="" className="h-8 w-auto land:h-7" />
+        <img src="/media/tughra-mark-gold.svg" alt="" className="h-8 w-auto land:h-7" />
         <span className="whitespace-nowrap font-display text-[13px] font-semibold tracking-[0.14em] text-ink xs:text-[14px]">TUGHRA ROYALE</span>
       </Link>
       {children}
