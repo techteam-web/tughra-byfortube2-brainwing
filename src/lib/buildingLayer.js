@@ -43,6 +43,37 @@ const SUN_FROM = new Vector3(-0.35, 0.6, -0.72).normalize()
 const AMBIENT = 0.62 * Math.PI
 const SUN = (Math.PI - AMBIENT) / -SUN_FROM.z
 
+// The shimmer: a soft band of warm light that sweeps up the tower, slightly diagonal, brightest on
+// the glass. One clock drives every material.
+const SHIMMER = {
+  time: { value: 0 },
+  colour: [1.0, 0.93, 0.8],
+  speed: 32, // metres a second up the tower
+  period: 260, // metres of travel per sweep, including the pause before the next one
+  width: 7, // metres
+}
+const isGlass = (name) => /glass/i.test(name ?? '')
+
+function addShimmer(material, strength) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uShimmerTime = SHIMMER.time
+    shader.uniforms.uShimmerStrength = { value: strength }
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vShimmerPos;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvShimmerPos = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vShimmerPos;\nuniform float uShimmerTime;\nuniform float uShimmerStrength;')
+      .replace(
+        '#include <tonemapping_fragment>',
+        `float shimmerAt = vShimmerPos.y + (vShimmerPos.x + vShimmerPos.z) * 0.35;
+        float shimmerHead = mod(uShimmerTime * ${SHIMMER.speed.toFixed(1)}, ${SHIMMER.period.toFixed(1)}) - 30.0;
+        float shimmerD = (shimmerAt - shimmerHead) / ${SHIMMER.width.toFixed(1)};
+        gl_FragColor.rgb += vec3(${SHIMMER.colour.map((c) => c.toFixed(2)).join(', ')}) * exp(-0.5 * shimmerD * shimmerD) * uShimmerStrength;
+        #include <tonemapping_fragment>`,
+      )
+  }
+}
+
 /** A plain matte version of an exported material: no reflections to change its colour. */
 function matte(source) {
   const style = COLOURS[source.name] ?? {}
@@ -57,6 +88,7 @@ function matte(source) {
     depthWrite: !source.transparent,
   })
   if (!style.keepTexture) source.map?.dispose()
+  if (!prefersReducedMotion()) addShimmer(material, isGlass(source.name) ? 0.6 : 0.28)
   source.dispose()
   return material
 }
@@ -146,6 +178,7 @@ export function createBuildingLayer(lngLat, { onLoad, onError } = {}) {
       // Matte materials look the same from any side, so MapLibre’s combined matrix is all that is needed.
       camera.projectionMatrix.fromArray(args.defaultProjectionData.mainMatrix).multiply(placement)
       if (flying) birds.update(performance.now() / 1000)
+      SHIMMER.time.value = performance.now() / 1000
       renderer.resetState()
       renderer.render(scene, camera)
       if (flying) mapRef?.triggerRepaint()
