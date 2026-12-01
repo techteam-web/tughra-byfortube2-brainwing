@@ -1,17 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { ChevronDown, ChevronUp, Moon, Navigation, Sun, Sunset } from 'lucide-react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { ArrowRight, ChevronDown, ChevronUp, Moon, Navigation, Sun, Sunset } from 'lucide-react'
 import { LIGHT_MODES, PANO_FACE_SIZE, PANO_FLOORS, PANO_LEVELS, PANO_TILE_ROOT, SCENES, WEST_YAW } from '../data/panos'
 import { DIRECTION_HINTS, TOWER, VIEW_LANDMARKS, bearingDeg, distanceKm } from '../data/places'
 import { Marzipano, compassName, createViewer, deg, destroyViewer, onFirstDrag, rad, tiledSource } from '../lib/pano'
 import { useIsDesktop } from '../lib/hooks'
 import { Chrome, DragHint, EyeToggle, Segmented } from '../components/ui'
+import { MobileHeader } from '../components/MobileNav'
 
 const MODE_ICONS = { day: Sun, evening: Sunset, night: Moon }
 const MODE_OPTIONS = LIGHT_MODES.map((m) => ({ value: m.key, label: m.label, Icon: MODE_ICONS[m.key] }))
 const DEFAULT_FLOOR = 1 // 27th Floor, the highest residential floor
-const fmtHeight = (h) => `${h.toFixed(1)} m`
+// Heights are kept in metres and shown in feet only.
+const fmtHeight = (h) => `${Math.round(h / 0.3048)} ft`
+// The floor plans for the floor in view: a residential floor opens its own plans, the podium deck the
+// amenity level's plan. The terrace has no plan, so it opens the tower to pick a floor.
+const planLink = (floor) =>
+  floor.short === 'TER' ? '/floor-plans' : `/floor-plans?level=${floor.short === 'POD' ? 'amenities' : `f${floor.short}`}&plans=1`
 
 // Landmarks are placed by real-world bearing; pitch dips with distance and floor height.
 const LANDMARKS = VIEW_LANDMARKS.map((l) => ({
@@ -158,7 +164,8 @@ export default function Views() {
         <div className="relative min-h-0 flex-1">
           <div ref={panoRef} className="absolute inset-0" />
           {tags}
-          <Chrome hidden={hidden} className="pointer-events-none absolute inset-x-0 top-0 flex justify-center pt-[max(0.75rem,env(safe-area-inset-top))]">
+          <MobileHeader />
+          <Chrome hidden={hidden} className="pointer-events-none absolute inset-x-0 top-0 flex justify-center pt-[calc(max(0.5rem,env(safe-area-inset-top))+3rem)] land:pt-[calc(max(0.375rem,env(safe-area-inset-top))+2.5rem)]">
             {compassPill}
           </Chrome>
           <DragHint visible={!dragged && !hidden} className="absolute bottom-3 left-1/2 w-max max-w-[92%] -translate-x-1/2 land:hidden" />
@@ -166,9 +173,14 @@ export default function Views() {
         <div className="shrink-0 bg-panel land:flex land:items-center">
         <Chrome hidden={hidden} className="solid-panel rounded-t-2xl border-b-0 px-4 pb-4 pt-4 xs:px-5 compact:pb-2 compact:pt-3 land:min-w-0 land:flex-1 land:rounded-none land:border-0 land:py-1.5">
           <p className="eyebrow compact:hidden">Floor Height</p>
-          <p className="mt-1 font-display text-[20px] font-semibold compact:mt-0 compact:text-[17px] land:text-[14px]">
-            {floor.label} · <span className="text-gold">{fmtHeight(floor.height)}</span>
-          </p>
+          <div className="mt-1 flex items-center justify-between gap-3 compact:mt-0">
+            <p className="font-display text-[20px] font-semibold compact:text-[17px] land:text-[14px]">
+              {floor.label} · <span className="text-gold">{fmtHeight(floor.height)}</span>
+            </p>
+            <Link to={planLink(floor)} className="btn-outline h-8 shrink-0 whitespace-nowrap px-3.5 text-[12px] land:h-7">
+              View Plans <ArrowRight size={13} />
+            </Link>
+          </div>
           <input
             type="range"
             min={0}
@@ -206,13 +218,20 @@ export default function Views() {
 
         <FloorSlider floorIndex={floorIndex} onChange={(i) => setFloorAndMode(i, mode)} />
 
-        <div className="glass absolute bottom-6 left-6 w-[260px] rounded-2xl px-5 py-4">
+        <Link
+          to={planLink(floor)}
+          className="glass group absolute bottom-6 left-6 w-[260px] rounded-2xl px-5 py-4 transition hover:border-white/30"
+          title={`Open the ${floor.label} plans`}
+        >
           <p className="eyebrow">You Are Viewing</p>
           <p className="mt-1.5 font-display text-[22px] font-semibold">{floor.label}</p>
           <p className="mt-0.5 text-[13px] text-ink/65">
             Height: {fmtHeight(floor.height)} · {modeLabel} Light
           </p>
-        </div>
+          <p className="mt-2.5 flex items-center gap-1.5 text-[13px] font-medium text-gold">
+            Click to view floor plans <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+          </p>
+        </Link>
 
         <DragHint visible={!dragged} className="absolute bottom-[88px] left-1/2 -translate-x-1/2" />
       </Chrome>

@@ -3,5 +3,5 @@ let resolveIntro
 export const introDone = new Promise((r) => (resolveIntro = r))
 export const finishIntro = () => resolveIntro()
 
-/** The logo intro plays on every full page load (it has a Skip button). */
+/** The logo intro plays on every full page load. */
 export const shouldPlayIntro = () => true

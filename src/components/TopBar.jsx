@@ -6,8 +6,11 @@ import { useFullscreen } from '../lib/hooks'
 export function Logo({ compact = false }) {
   return (
     <Link to="/" className="flex items-center gap-2.5 rounded-full pr-2" aria-label="Tughra Royale — Home">
-      <img src="/media/tughra-mark-gold.png" alt="" className={compact ? 'h-7 w-auto' : 'h-8 w-auto'} />
-      <span className="whitespace-nowrap font-display text-[13px] font-semibold tracking-[0.16em] text-ink">TUGHRA ROYALE</span>
+      {/* A little smaller on narrow laptops, where the menu needs the room. */}
+      <img src="/media/tughra-mark-gold.png" alt="" className={compact ? 'h-8 w-auto' : 'h-9 w-auto xl:h-11'} />
+      <span className={`whitespace-nowrap font-display font-semibold tracking-[0.16em] text-ink ${compact ? 'text-[14px]' : 'text-[14px] xl:text-[16px]'}`}>
+        TUGHRA ROYALE
+      </span>
     </Link>
   )
 }
@@ -32,7 +35,7 @@ export function FullscreenButton({ className = '' }) {
 /** Desktop top menu bar, fixed on every page. */
 export default function TopBar() {
   return (
-    <header className="glass fixed inset-x-4 top-4 z-50 flex h-14 items-center justify-between rounded-2xl px-3 pl-4">
+    <header className="glass fixed inset-x-4 top-4 z-50 flex h-[60px] items-center justify-between rounded-2xl px-3 pl-4">
       <Logo />
       <nav aria-label="Main" className="flex items-center gap-0.5 xl:absolute xl:left-1/2 xl:-translate-x-1/2 xl:gap-1">
         {NAV_LINKS.map((l) => (

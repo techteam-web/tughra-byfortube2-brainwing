@@ -5,6 +5,7 @@ import { RESIDENCES } from '../data/residences'
 import { BOOK_VISIT_PHOTO } from '../data/media'
 import { LEAD_ENDPOINT, SALES_LOUNGE } from '../data/site'
 import { useIsDesktop, useIsRoomy } from '../lib/hooks'
+import { MobileHeader } from '../components/MobileNav'
 
 const TIMES = ['Morning', 'Afternoon', 'Evening']
 
@@ -291,7 +292,8 @@ export default function BookVisit() {
 
   if (!isDesktop) {
     return (
-      <div className="absolute inset-x-0 bottom-[var(--nav-h)] top-0 flex flex-col justify-center overflow-hidden px-4 pb-6 pt-[max(0.5rem,env(safe-area-inset-top))] xs:px-6 md:px-8">
+      <div className="absolute inset-x-0 bottom-[var(--nav-h)] top-0 flex flex-col justify-center overflow-hidden px-4 pb-6 pt-[calc(max(0.5rem,env(safe-area-inset-top))+3rem)] land:pt-[calc(max(0.375rem,env(safe-area-inset-top))+2.5rem)] xs:px-6 md:px-8">
+        <MobileHeader book={false} />
         <div className="mx-auto w-full max-w-[480px] md:max-w-[560px] land:max-w-[640px]">{formEl}</div>
         <p className="mt-6 text-center text-[12px] text-ink/50 [@media(max-height:760px)]:hidden">
           {SALES_LOUNGE.name} · {SALES_LOUNGE.hours}

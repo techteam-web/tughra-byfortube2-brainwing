@@ -81,13 +81,9 @@ export default function Loader({ onDone }) {
         // 4. Curtain: a gold hairline appears, then the two halves part.
         .to(q('.stage-fortune'), { autoAlpha: 0, scale: 0.97, duration: 0.45, ease: 'power2.in' }, '+=0.5')
         .fromTo(q('.seam'), { scaleY: 0 }, { scaleY: 1, duration: 0.5, ease: 'power3.inOut' }, '-=0.1')
-        .to(q('.skip'), { autoAlpha: 0, duration: 0.3 }, '<')
         .to(q('.half-l'), { xPercent: -100, duration: 1.1, ease: 'expo.inOut' }, '+=0.05')
         .to(q('.half-r'), { xPercent: 100, duration: 1.1, ease: 'expo.inOut' }, '<')
         .to(q('.seam'), { autoAlpha: 0, duration: 0.3 }, '<0.1')
-
-      // Skip jumps straight to the curtain.
-      root.current.querySelector('.skip').onclick = () => tl.seek(tl.duration() - 1.2)
     },
     { scope: root },
   )
@@ -110,13 +106,6 @@ export default function Loader({ onDone }) {
         <p className="fs-by mb-7 text-[12px] font-medium uppercase tracking-[0.32em] text-ink/60">An initiative by</p>
         <DrawnLogo logo={FORTUNE_LOGO} prefix="fs" strokeWidth={4} className="h-[min(36vh,280px)] w-auto" />
       </div>
-
-      <button
-        type="button"
-        className="skip absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-6 rounded-full px-3 py-2 text-[12px] font-medium uppercase tracking-[0.2em] text-ink/50 transition hover:text-ink"
-      >
-        Skip
-      </button>
     </div>
   )
 }

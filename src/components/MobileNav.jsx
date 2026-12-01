@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { CalendarCheck, Compass, Home, Images, LayoutGrid, MapPin, Menu, Sparkles, X } from 'lucide-react'
+import { CalendarCheck, Compass, Home, Images, LayoutGrid, MapPin, Menu, Quote, Sparkles, X } from 'lucide-react'
 
 const TABS = [
   { to: '/', label: 'Home', Icon: Home, end: true },
@@ -9,6 +9,7 @@ const TABS = [
 ]
 
 const MENU_LINKS = [
+  { to: '/vision', label: 'Vision', Icon: Quote },
   { to: '/location', label: 'Location', Icon: MapPin },
   { to: '/amenities', label: 'Amenities', Icon: Sparkles },
   { to: '/gallery', label: 'Gallery', Icon: Images },
@@ -76,18 +77,23 @@ export default function MobileNav() {
   )
 }
 
-/** Small header for phone pages: Tughra badge left, Book Visit right. */
-export function MobileHeader({ children, className = '' }) {
+/**
+ * Header for phone pages: the Tughra Royale logo and name on the left, Book Visit on the right.
+ * Every phone page shows it, so pages leave about 3rem free at the top (2.5rem on a sideways phone).
+ */
+export function MobileHeader({ children, className = '', book = true }) {
   return (
-    <div className={`pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))] land:pt-[max(0.5rem,env(safe-area-inset-top))] ${className}`}>
-      <Link to="/" className="glass pointer-events-auto flex items-center gap-2 rounded-full py-1.5 pl-2 pr-3" aria-label="Tughra Royale — Home">
-        <img src="/media/tughra-mark-gold.png" alt="" className="h-6 w-auto" />
-        <span className="font-display text-[12px] font-semibold tracking-[0.14em]">TUGHRA</span>
+    <div className={`pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-between gap-2 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] xs:px-4 land:pt-[max(0.375rem,env(safe-area-inset-top))] ${className}`}>
+      <Link to="/" className="glass pointer-events-auto flex items-center gap-2 rounded-full py-1 pl-2 pr-3.5 land:py-0.5" aria-label="Tughra Royale — Home">
+        <img src="/media/tughra-mark-gold.png" alt="" className="h-8 w-auto land:h-7" />
+        <span className="whitespace-nowrap font-display text-[13px] font-semibold tracking-[0.14em] text-ink xs:text-[14px]">TUGHRA ROYALE</span>
       </Link>
       {children}
-      <Link to="/book-visit" className="btn-gold pointer-events-auto h-8 px-4 text-[12px]">
-        Book Visit
-      </Link>
+      {book && (
+        <Link to="/book-visit" className="btn-gold pointer-events-auto h-9 shrink-0 whitespace-nowrap px-4 text-[12px] land:h-8">
+          Book Visit
+        </Link>
+      )}
     </div>
   )
 }

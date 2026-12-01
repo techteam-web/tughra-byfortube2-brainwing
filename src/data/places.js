@@ -3,6 +3,20 @@
 // Exact building location supplied by the client: 18.972330979560734, 72.82237632533439.
 export const TOWER = { name: 'Tughra Royale', area: 'Mumbai Central', at: [72.82237632533439, 18.972330979560734] }
 
+// Mumbai Central Station is listed under Connectivity and Landmarks. The marker is the station's
+// north-east corner, where M Sethi Marg from the tower's junction reaches the station. The route is
+// fixed to that street (down to the junction, then west along M Sethi Marg), because car routing
+// treats M Sethi Marg as one-way and would loop round by the ticket hall instead.
+const MUMBAI_CENTRAL_STATION = {
+  name: 'Mumbai Central Station',
+  note: 'Western Railway & Long-Distance Trains',
+  at: [72.82018, 18.97235],
+  path: [
+    [72.82247, 18.97219], [72.82239, 18.97214], [72.82231, 18.97209], [72.82209, 18.97199], [72.82201, 18.97196],
+    [72.82187, 18.97196], [72.82178, 18.97198], [72.82096, 18.97216], [72.82025, 18.97235],
+  ],
+}
+
 // Well-known, highly rated places around Mumbai Central. Most positions were supplied by the client;
 // the rest come from OpenStreetMap (checked November 2026).
 const CATEGORIES_RAW = [
@@ -10,28 +24,96 @@ const CATEGORIES_RAW = [
     key: 'connectivity',
     label: 'Connectivity',
     places: [
-      { name: 'Mumbai Central Station', note: 'Western Railway & Long-Distance Trains', at: [72.81925830168002, 18.969660468864745] },
+      MUMBAI_CENTRAL_STATION,
       { name: 'Mumbai Central Metro', note: 'Aqua Line · Jagannath Shankarsheth Stn', at: [72.8213312761598, 18.970730764861575] },
-      { name: 'Grant Road Station', note: 'Western Railway', at: [72.8162507663682, 18.96343532319463] },
-      { name: 'Mahalaxmi Station', note: 'Western Railway', at: [72.82379635515282, 18.981858622927227] },
-      { name: 'Coastal Road', note: 'Worli Access', at: [72.82643417134376, 19.044122723145186] },
-      { name: 'Bandra-Worli Sea Link', note: 'Worli Entry', at: [72.8166773658634, 19.034111515735727] },
-      { name: 'CSMT', note: 'Central & Harbour Lines', at: [72.8357071761353, 18.94015117385] },
-      { name: 'Airport Terminal 2', note: 'International & Domestic Flights', at: [72.87340451300028, 19.103820561169737] },
+      // South on Dr Anand Rao Nair Marg, back north-west along Patthe Bapurao Marg (Falkland Road) onto the
+      // flyover over the tracks, then south down N Bharucha Marg. The drive figures were supplied by the client.
+      {
+        name: 'Grant Road Station',
+        note: 'Western Railway',
+        at: [72.8162507663682, 18.96343532319463],
+        trip: { drive: { km: 1.8, minutes: 6 } },
+        path: [
+          [72.82247, 18.97219], [72.82239, 18.97214], [72.82231, 18.97209], [72.82209, 18.97199], [72.82201, 18.97196],
+          [72.82187, 18.97196], [72.82178, 18.97198], [72.82166, 18.97168], [72.8215, 18.9712], [72.82135, 18.97071],
+          [72.82094, 18.96952], [72.8207, 18.96885], [72.82068, 18.96879], [72.82039, 18.96825], [72.81973, 18.96704],
+          [72.81917, 18.96602], [72.81909, 18.96582], [72.81893, 18.96591], [72.8189, 18.96594], [72.81878, 18.96607],
+          [72.81804, 18.96677], [72.81747, 18.96732], [72.81694, 18.96738], [72.81667, 18.96664], [72.8166, 18.96646],
+          [72.81649, 18.96615], [72.81635, 18.96563], [72.81625, 18.96497], [72.81592, 18.96417], [72.81584, 18.96391],
+        ],
+      },
+      // North on Dr Anand Rao Nair Marg, along Sane Guruji Marg to Sant Gadge Maharaj Chowk, then west
+      // over the Mahalakshmi Station Flyover. The drive figures were supplied by the client.
+      {
+        name: 'Mahalaxmi Station',
+        note: 'Western Railway',
+        at: [72.82379635515282, 18.981858622927227],
+        trip: { drive: { km: 2.8, minutes: 7 } },
+        path: [
+          [72.82247, 18.97219], [72.82239, 18.97214], [72.82231, 18.97209], [72.82209, 18.97199], [72.82201, 18.97196],
+          [72.82187, 18.97196], [72.82178, 18.97198], [72.82187, 18.97214], [72.82219, 18.97273], [72.82254, 18.97329],
+          [72.82295, 18.97417], [72.82305, 18.97436], [72.82358, 18.97568], [72.82372, 18.97615], [72.82395, 18.97691],
+          [72.82413, 18.97778], [72.82421, 18.97817], [72.82438, 18.97841], [72.82482, 18.9789], [72.825, 18.97911],
+          [72.82527, 18.9794], [72.82575, 18.97994], [72.82649, 18.98076], [72.82638, 18.98098], [72.82644, 18.98124],
+          [72.82626, 18.98131], [72.82572, 18.98152], [72.82536, 18.98168], [72.82476, 18.9819], [72.82443, 18.98208],
+        ],
+      },
+      // The nearest Coastal Road access, at Haji Ali (the Worli access is about 8 km away). The route
+      // follows the client's: north to Sant Gadge Maharaj Chowk (Saat Rasta), west along Keshavrao Khadye Marg,
+      // Dr E Moses Marg and Keshavrao Khadye Marg to Lala Lajpatrai Marg, then up to the ramp. The drive
+      // figures were supplied by the client.
+      {
+        name: 'Coastal Road',
+        note: 'Haji Ali Access via Saat Rasta',
+        at: [72.81291, 18.98043],
+        trip: { drive: { km: 1, minutes: 3 } },
+        path: [
+          [72.82247, 18.97219], [72.82239, 18.97214], [72.82231, 18.97209], [72.82209, 18.97199], [72.82201, 18.97196],
+          [72.82187, 18.97196], [72.82178, 18.97198], [72.82187, 18.97214], [72.82219, 18.97273], [72.82254, 18.97329],
+          [72.82295, 18.97417], [72.82305, 18.97436], [72.82358, 18.97568], [72.82372, 18.97615], [72.82395, 18.97691],
+          [72.82413, 18.97778], [72.82421, 18.97817], [72.82438, 18.97841], [72.82482, 18.9789], [72.825, 18.97911],
+          [72.82527, 18.9794], [72.82575, 18.97994], [72.82649, 18.98076], [72.82638, 18.98098], [72.82584, 18.98089],
+          [72.82562, 18.98083], [72.82489, 18.98073], [72.82473, 18.9806], [72.82463, 18.98055], [72.82427, 18.98048],
+          [72.82417, 18.9804], [72.82403, 18.98037], [72.82381, 18.98035], [72.82365, 18.98029], [72.82222, 18.98022],
+          [72.82191, 18.98], [72.82119, 18.97988], [72.81959, 18.97975], [72.81929, 18.97957], [72.81198, 18.97816],
+          [72.81122, 18.97811], [72.81206, 18.97935],
+        ],
+      },
+      // Drive figures for the Sea Link and CSMT were supplied by the client; the roads come from routing.
+      { name: 'Bandra-Worli Sea Link', note: 'Worli Entry', at: [72.8166773658634, 19.034111515735727], trip: { drive: { km: 7.8, minutes: 17 } } },
+      { name: 'CSMT', note: 'Central & Harbour Lines', at: [72.8357071761353, 18.94015117385], trip: { drive: { km: 6.3, minutes: 15 } } },
+      { name: 'Airport Terminal 2', note: 'International & Domestic Flights', at: [72.87340451300028, 19.103820561169737], trip: { drive: { km: 22.5, minutes: 32 } } },
     ],
   },
   {
     key: 'landmarks',
     label: 'Landmarks',
     places: [
-      { name: 'Mahalakshmi Temple', note: 'Historic Temple', at: [72.806025, 18.977391] },
+      MUMBAI_CENTRAL_STATION,
       { name: 'Haji Ali Dargah', note: 'Shrine in the Sea', at: [72.80899889768484, 18.98282067840381] },
       { name: 'Mahalaxmi Racecourse', note: 'Racecourse & Open Grounds', at: [72.81982577354225, 18.984780548806043] },
-      { name: 'Bhau Daji Lad Museum', note: 'City Museum, Rani Baug', at: [72.834794, 18.979102] },
       { name: 'Girgaum Chowpatty', note: 'Seafront Beach', at: [72.81462368338347, 18.954420255468246] },
       { name: 'Hanging Gardens', note: 'Malabar Hill Gardens', at: [72.804904, 18.956692] },
       { name: 'Marine Drive', note: 'Queen’s Necklace Promenade', at: [72.82263750445065, 18.944011065877188] },
       { name: 'Gateway of India', note: 'Heritage Monument', at: [72.83464650481335, 18.922018113532324] },
+    ],
+  },
+  // Drive figures on the places below were supplied by the client (December 2026).
+  {
+    // Sports and members' clubs. Positions from OpenStreetMap (December 2026).
+    key: 'lifestyle',
+    label: 'Lifestyle',
+    places: [
+      { name: 'NSCI', note: 'National Sports Club of India', at: [72.8154749, 18.985961] },
+      { name: 'Breach Candy Club', note: 'Swimming & Sports Club', at: [72.8040316, 18.9718962] },
+      { name: 'Willingdon Sports Club', note: 'Golf & Sports Club', at: [72.815949, 18.9763497] },
+      { name: 'Royal Western India Turf Club', note: 'Racing & Members’ Club, Mahalaxmi', at: [72.81982577354225, 18.984780548806043] },
+      { name: 'P. J. Hindu Gymkhana', note: 'Sports Club, Marine Drive', at: [72.8225873, 18.9470597] },
+      { name: 'Islam Gymkhana', note: 'Sports Club, Marine Drive', at: [72.822897, 18.9457278] },
+      { name: 'Parsi Gymkhana', note: 'Sports Club, Marine Drive', at: [72.8234801, 18.9447977] },
+      { name: 'Cricket Club of India', note: 'Brabourne Stadium, Churchgate', at: [72.8245471, 18.9314256] },
+      { name: 'Bombay Gymkhana', note: 'Sports Club, Fort', at: [72.8311129, 18.9371301] },
+      { name: 'Bombay Presidency Radio Club', note: 'Members’ Club, Colaba', at: [72.8317291, 18.9177049] },
     ],
   },
   {
@@ -40,23 +122,23 @@ const CATEGORIES_RAW = [
     places: [
       { name: 'Nair Hospital', note: 'Teaching Hospital', at: [72.82179349892209, 18.973053274618074] },
       { name: 'Wockhardt Hospital', note: 'Super-Speciality Care', at: [72.82388192583713, 18.975224003514434] },
-      { name: 'Bhatia Hospital', note: 'Multi-Speciality Care', at: [72.81323667330311, 18.965867932392847] },
-      { name: 'Jaslok Hospital', note: 'Multi-Speciality Care', at: [72.809926, 18.971701] },
-      { name: 'Sir H. N. Reliance Hospital', note: 'Multi-Speciality Care', at: [72.82033311519925, 18.958774939036584] },
-      { name: 'Breach Candy Hospital', note: 'Multi-Speciality Care', at: [72.804268, 18.972566] },
-      { name: 'Saifee Hospital', note: 'Multi-Speciality Care', at: [72.818195, 18.952521] },
+      { name: 'Bhatia Hospital', note: 'Multi-Speciality Care', at: [72.81323667330311, 18.965867932392847], trip: { drive: { km: 1.5, minutes: 4 } } },
+      { name: 'Jaslok Hospital', note: 'Multi-Speciality Care', at: [72.809926, 18.971701], trip: { drive: { km: 2.9, minutes: 7 } } },
+      { name: 'Sir H. N. Reliance Hospital', note: 'Multi-Speciality Care', at: [72.82033311519925, 18.958774939036584], trip: { drive: { km: 1.6, minutes: 5 } } },
+      { name: 'Breach Candy Hospital', note: 'Multi-Speciality Care', at: [72.804268, 18.972566], trip: { drive: { km: 3.1, minutes: 8 } } },
+      { name: 'Saifee Hospital', note: 'Multi-Speciality Care', at: [72.818195, 18.952521], trip: { drive: { km: 2.4, minutes: 7 } } },
     ],
   },
   {
     key: 'hospitality',
     label: 'Hospitality',
     places: [
-      { name: 'The St. Regis Mumbai', note: 'Luxury Hotel, Palladium', at: [72.82372043670141, 18.995171400588944] },
-      { name: 'Four Seasons Mumbai', note: 'Luxury Hotel', at: [72.82055793141221, 18.994984003986865] },
-      { name: 'ITC Grand Central', note: 'Luxury Hotel', at: [72.83872472124136, 18.999144728750828] },
+      { name: 'The St. Regis Mumbai', note: 'Luxury Hotel, Palladium', at: [72.82372043670141, 18.995171400588944], trip: { drive: { km: 3, minutes: 7 } } },
+      { name: 'Four Seasons Mumbai', note: 'Luxury Hotel', at: [72.82055793141221, 18.994984003986865], trip: { drive: { minutes: 12 } } },
+      { name: 'ITC Grand Central', note: 'Luxury Hotel', at: [72.83872472124136, 18.999144728750828], trip: { drive: { minutes: 9 } } },
       { name: 'The Oberoi Mumbai', note: 'Luxury Hotel', at: [72.820585, 18.926984] },
       { name: 'Trident Nariman Point', note: 'Seafront Hotel', at: [72.821126, 18.927838] },
-      { name: 'The Taj Mahal Palace', note: 'Heritage Hotel', at: [72.83319317372491, 18.92169981272087] },
+      { name: 'The Taj Mahal Palace', note: 'Heritage Hotel', at: [72.83319317372491, 18.92169981272087], trip: { drive: { minutes: 16 } } },
     ],
   },
   {
@@ -82,6 +164,7 @@ const CATEGORIES_RAW = [
       { name: 'Walsingham House School', note: 'Girls’ School, Malabar Hill', at: [72.796187, 18.953764] },
       { name: 'St. Xavier’s College', note: 'College, Fort', at: [72.831361, 18.943102] },
       { name: 'Cathedral & John Connon', note: 'School, Fort', at: [72.832551, 18.936118] },
+      { name: 'St. Mary’s School (ICSE)', note: 'ICSE School, Mazagaon', at: [72.8355266, 18.9691401] },
       { name: 'Bombay Scottish School', note: 'School, Mahim', at: [72.83911477696665, 19.034425309535248] },
     ],
   },
@@ -126,16 +209,30 @@ export const TRAVEL_MODES = {
   },
 }
 
-/** Rough door-to-door estimate used until a real route arrives. */
+/** Rough door-to-door estimate used until a real route arrives (or the figures given for the place). */
 export function estimateTrip(place, mode) {
   const km = place.km * 1.3
-  return { km, minutes: Math.max(1, Math.round((km / TRAVEL_MODES[mode].kmh) * 60)), approx: true }
+  const estimate = { km, minutes: Math.max(1, Math.round((km / TRAVEL_MODES[mode].kmh) * 60)), approx: true }
+  const fixed = place.trip?.[mode]
+  // Given figures are exact; a distance still to be measured keeps the estimate marked approximate.
+  return fixed ? { ...estimate, ...fixed, approx: fixed.km == null } : estimate
 }
 
 const routeCache = new Map()
 
-/** Fetch a road route from the tower to a place. Falls back to a curved line if routing is unavailable. */
+/**
+ * Fetch a road route from the tower to a place. Falls back to a curved line if routing is unavailable.
+ * A place with a fixed `path` is drawn along it. A place's `trip` figures for a mode, when given,
+ * replace the measured distance and time.
+ */
 export function fetchRoute(place, mode) {
+  const fixed = place.trip?.[mode]
+  if (place.path) {
+    const coords = [TOWER.at, ...place.path, place.at]
+    if (fixed) return Promise.resolve({ coords, ...fixed, approx: false })
+    const km = coords.slice(1).reduce((sum, p, i) => sum + distanceKm(coords[i], p), 0)
+    return Promise.resolve({ coords, km, minutes: Math.max(1, Math.round((km / TRAVEL_MODES[mode].kmh) * 60)), approx: false })
+  }
   const key = `${mode}:${place.id}`
   if (routeCache.has(key)) return routeCache.get(key)
   const ctrl = new AbortController()
@@ -150,6 +247,7 @@ export function fetchRoute(place, mode) {
         coords: [TOWER.at, ...route.geometry.coordinates, place.at],
         km: route.distance / 1000,
         minutes: Math.max(1, Math.round(route.duration / 60)),
+        ...fixed,
         approx: false,
       }
     })

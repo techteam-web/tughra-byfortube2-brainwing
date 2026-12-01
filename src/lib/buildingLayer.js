@@ -9,9 +9,11 @@ import { prefersReducedMotion } from './hooks'
 // Web copy of public/Building_Updated (smaller textures, compact geometry, same triangles).
 const MODEL_URL = '/models/tughra-royale.glb'
 
-// Which way the tower faces, in degrees clockwise. 150 turns its front (the side with the
-// TUGHRA ROYALE sign) towards the map's opening view. Change this to turn it on its plot.
-export const BUILDING_HEADING_DEG = 150
+// Which way the tower's front (the model's -Z side, with the entrance) faces, in degrees clockwise
+// from north. Matched to the ground floor plan: the front and its gates face Dr. Anandrao L. Nair Road
+// (west-north-west, square to the road), Souter Street runs along the south-west side and the rounded
+// podium corner points east. The Location page's opening view looks at this side.
+export const BUILDING_HEADING_DEG = 298
 
 // Drawn a little larger than life so the tower stands out on the map. 1 = real size.
 export const BUILDING_SCALE = 1.5

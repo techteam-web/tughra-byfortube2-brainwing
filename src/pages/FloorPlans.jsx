@@ -7,6 +7,7 @@ import { DEFAULT_LEVEL, LEVEL_KIND_LABEL, LEVEL_NOTES, LEVEL_PLANS, RESIDENCES, 
 import { prefersReducedMotion, useIsDesktop, useIsRoomy } from '../lib/hooks'
 import { Segmented } from '../components/ui'
 import TowerPicker from '../components/TowerPicker'
+import { MobileHeader } from '../components/MobileNav'
 
 // 'cream' matches the residences screen design; 'dark' matches the rest of the site.
 const FP_THEME = 'dark'
@@ -184,11 +185,7 @@ export default function FloorPlans() {
         </span>
       </span>
       <p className={`max-w-[15rem] text-[15px] leading-snug text-[var(--fp-ink-soft)] ${big ? 'mt-6' : 'mt-2'}`}>
-        {isResidence(shown) ? (
-'Choose a floor on the tower to see its plans.'
-        ) : (
-          LEVEL_NOTES[shown.kind]
-        )}
+        {isResidence(shown) ? 'Click on floors to explore plans.' : LEVEL_NOTES[shown.kind]}
       </p>
       <button
         type="button"
@@ -256,8 +253,9 @@ export default function FloorPlans() {
         </div>
       ) : (
         <div
-          className="absolute inset-x-0 bottom-[var(--nav-h)] top-0 flex flex-col gap-2.5 px-3 pb-6 pt-[max(0.75rem,env(safe-area-inset-top))] xs:px-4 md:gap-4 md:px-6 md:pt-6 land:gap-1.5 land:pt-1.5"
+          className="absolute inset-x-0 bottom-[var(--nav-h)] top-0 flex flex-col gap-2.5 px-3 pb-6 pt-[calc(max(0.5rem,env(safe-area-inset-top))+3rem)] land:pt-[calc(max(0.375rem,env(safe-area-inset-top))+2.5rem)] xs:px-4 md:gap-4 md:px-6 land:gap-1.5"
         >
+          <MobileHeader />
           <header className="fp-in shrink-0 land:flex land:items-center land:justify-between land:gap-4">
             <div>
               <p className="text-[12px] uppercase tracking-[0.24em] text-[var(--fp-accent)] compact:hidden">Residences</p>
@@ -280,7 +278,10 @@ export default function FloorPlans() {
                 showBoth ? 'flex-1' : `absolute inset-0 ${section === 'tower' ? '' : 'invisible'}`
               }`}
             >
-              <div className="shrink-0 compact:hidden">{elevation}</div>
+              <div className="shrink-0 compact:hidden">
+                {elevation}
+                <p className="mt-1.5 text-[13px] text-[var(--fp-ink-soft)] land:hidden">Tap on floors to explore plans.</p>
+              </div>
               <div className="relative -mx-3 min-h-0 flex-1 xs:-mx-4 land:order-2 land:mx-0">
                 <div className="absolute inset-0 land:left-1/2 land:right-auto land:aspect-video land:max-w-full land:-translate-x-1/2">{tower}</div>
               </div>
@@ -296,7 +297,7 @@ export default function FloorPlans() {
                 >
                   Open plans
                 </button>
-                <p className="hidden text-[13px] leading-snug text-[var(--fp-ink-soft)] land:block">Tap a floor on the tower to see its plans.</p>
+                <p className="hidden text-[13px] leading-snug text-[var(--fp-ink-soft)] land:block">Tap on floors to explore plans.</p>
               </div>
             </section>
             <div
@@ -404,7 +405,7 @@ function PlansView({ home, level, unit, isDesktop, onHome, onClose, unitToggle }
   )
 
   const backRow = (
-    <div className={`pv-in absolute z-10 flex items-center gap-3 ${isDesktop ? 'left-10 top-[108px]' : 'left-3 top-[max(0.75rem,env(safe-area-inset-top))]'}`}>
+    <div className={`pv-in absolute z-10 flex items-center gap-3 ${isDesktop ? 'left-10 top-[108px]' : 'left-3 top-[calc(max(0.5rem,env(safe-area-inset-top))+3.25rem)] land:top-[calc(max(0.375rem,env(safe-area-inset-top))+2.75rem)]'}`}>
       <button
         type="button"
         onClick={onClose}

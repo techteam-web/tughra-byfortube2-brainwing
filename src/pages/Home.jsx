@@ -1,18 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { ArrowRight } from 'lucide-react'
 import { HOME_PANO } from '../data/panos'
 import { PROJECT_STATS } from '../data/site'
-import { Marzipano, createViewer, destroyViewer, onFirstDrag, rad, startAutorotate, tiledSource } from '../lib/pano'
+import { Marzipano, createViewer, destroyViewer, rad, startAutorotate, tiledSource } from '../lib/pano'
 import { prefersReducedMotion, useIsDesktop } from '../lib/hooks'
 import { introDone } from '../lib/intro'
-import { DragHint } from '../components/ui'
 import { MobileHeader } from '../components/MobileNav'
 
-/** The drone panorama with the tower's balcony layered on top, kept in sync. */
-function HomePanorama({ onDrag }) {
+/**
+ * The drone panorama with the tower's balcony layered on top, kept in sync. It opens facing Haji Ali
+ * and starts turning only once the intro has finished, so visitors arrive on that view.
+ */
+function HomePanorama() {
   const bgRef = useRef(null)
   const fgRef = useRef(null)
 
@@ -47,16 +49,19 @@ function HomePanorama({ onDrag }) {
     const sync = () => fgView.setParameters(view.parameters())
     view.addEventListener('change', sync)
 
-    if (!prefersReducedMotion()) startAutorotate(bgViewer)
-    const stopDrag = onFirstDrag(bgRef.current, onDrag)
+    // Hold the Haji Ali view for a moment after the intro, then start turning.
+    let turnTimer = 0
+    let alive = true
+    if (!prefersReducedMotion()) introDone.then(() => alive && (turnTimer = setTimeout(() => startAutorotate(bgViewer), 4000)))
 
     return () => {
-      stopDrag()
+      alive = false
+      clearTimeout(turnTimer)
       view.removeEventListener('change', sync)
       destroyViewer(fgViewer)
       destroyViewer(bgViewer)
     }
-  }, [onDrag])
+  }, [])
 
   return (
     <>
@@ -68,8 +73,6 @@ function HomePanorama({ onDrag }) {
 
 export default function Home() {
   const isDesktop = useIsDesktop()
-  const [dragged, setDragged] = useState(false)
-  const [onDrag] = useState(() => () => setDragged(true))
   const root = useRef(null)
 
   useGSAP(
@@ -86,7 +89,7 @@ export default function Home() {
 
   return (
     <div ref={root} className="absolute inset-0">
-      <HomePanorama onDrag={onDrag} />
+      <HomePanorama />
 
       {/* Soft shadow so the headline reads over the sunset. */}
       <div
@@ -108,7 +111,7 @@ export default function Home() {
               From Ordinary.
             </h1>
             <p className="hero-in mt-5 max-w-[420px] text-[15px] leading-relaxed text-ink/80">
-              Spacious 4 &amp; 5 BHK sky residences crowned in architectural copper, rising 111.3 metres above Mumbai
+              Spacious 4 &amp; 5 BHK sky residences crowned in architectural copper, rising 365 feet above Mumbai
               Central and the Arabian Sea.
             </p>
             <div className="hero-in pointer-events-auto mt-8 flex items-center gap-3">
@@ -120,8 +123,6 @@ export default function Home() {
               </Link>
             </div>
           </section>
-
-          <DragHint visible={!dragged} className="absolute bottom-7 left-1/2 -translate-x-1/2" />
 
           <dl className="glass hero-in absolute bottom-12 right-6 flex divide-x divide-white/10 rounded-2xl py-3">
             {PROJECT_STATS.map((s) => (
@@ -137,7 +138,6 @@ export default function Home() {
         <>
           <MobileHeader />
           <section className="pointer-events-none absolute inset-x-0 bottom-[var(--nav-h)] px-4 pb-6 xs:px-5 xs:pb-7 md:px-8 md:pb-10 land:right-auto land:max-w-[70%] land:pb-4">
-            <DragHint visible={!dragged} className="mx-auto mb-5 w-fit compact:mb-3 land:hidden" />
             <p className="hero-in eyebrow">Mumbai Central · 4 &amp; 5 BHK</p>
             <h1 className="hero-in mt-3 font-display text-[30px] font-semibold leading-[1.05] tracking-[-0.02em] xs:text-[34px] md:text-[48px] land:mt-1.5 land:text-[28px]">
               A World Away
@@ -145,7 +145,7 @@ export default function Home() {
               From Ordinary.
             </h1>
             <p className="hero-in mt-3 text-[14px] leading-relaxed text-ink/80 md:text-[16px] land:mt-1.5">
-              111.3 m sky terrace overlooking the Arabian Sea.
+              365 ft sky terrace overlooking the Arabian Sea.
             </p>
             <div className="hero-in mt-5 compact:mt-3">
               <Link to="/views" className="btn-gold pointer-events-auto h-12 w-full text-[15px] compact:h-11 md:w-80 land:h-10 land:w-60">

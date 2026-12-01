@@ -1,5 +1,6 @@
 export const NAV_LINKS = [
   { to: '/', label: 'Overview' },
+  { to: '/vision', label: 'Vision' },
   { to: '/views', label: '360° Views' },
   { to: '/floor-plans', label: 'Floor Plans' },
   { to: '/amenities', label: 'Amenities' },
@@ -9,6 +10,7 @@ export const NAV_LINKS = [
 
 export const PAGE_TITLES = {
   '/': 'Tughra Royale',
+  '/vision': 'Vision · Tughra Royale',
   '/views': '360° Views · Tughra Royale',
   '/floor-plans': 'Floor Plans · Tughra Royale',
   '/amenities': 'Amenities · Tughra Royale',
@@ -19,7 +21,7 @@ export const PAGE_TITLES = {
 
 export const PROJECT_STATS = [
   { value: '28', label: 'Floors' },
-  { value: '111.3 m', label: 'Sky Terrace', gold: true },
+  { value: '365 ft', label: 'Sky Terrace', gold: true }, // 111.3 m
   { value: '4 & 5 BHK', label: 'Residences' },
 ]
 

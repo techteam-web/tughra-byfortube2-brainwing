@@ -13,8 +13,10 @@ import { MobileHeader } from '../components/MobileNav'
 setWorkerUrl(mapWorkerUrl)
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty'
-// Low and close, looking at the tower from the front rather than from above.
-const HOME_VIEW = { center: TOWER.at, zoom: 16.6, pitch: 76, bearing: -20 }
+// Low and close, looking at the tower's front (on Dr. Anandrao L. Nair Road) rather than from above.
+// The tower's front faces 298° (BUILDING_HEADING_DEG in lib/buildingLayer.js), so the camera looks the other way.
+const FRONT_VIEW_BEARING = 118
+const HOME_VIEW = { center: TOWER.at, zoom: 16.6, pitch: 76, bearing: FRONT_VIEW_BEARING }
 const EMPTY = { type: 'FeatureCollection', features: [] }
 // The slow turn around the tower: a quarter turn at a time, one full turn a minute. It pauses while
 // the visitor moves the map and starts again this long after they stop.
@@ -227,7 +229,7 @@ export default function Location() {
         .setLngLat(selected.at)
         .addTo(map)
       const bounds = trip.coords.reduce((b, c) => b.extend(c), new LngLatBounds(TOWER.at, TOWER.at))
-      map.fitBounds(bounds, { padding, maxZoom: 16, pitch: 40, bearing: -20, duration: prefersReducedMotion() ? 0 : 1400 })
+      map.fitBounds(bounds, { padding, maxZoom: 16, pitch: 40, bearing: FRONT_VIEW_BEARING, duration: prefersReducedMotion() ? 0 : 1400 })
     })
     return () => {
       alive = false

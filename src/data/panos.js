@@ -75,28 +75,32 @@ export const SCENES = {
 const sceneByNumber = Object.fromEntries(Object.keys(SCENES).map((id) => [Number(id.split('-')[0]), id]))
 
 // Top to bottom. Scene numbers are the Marzipano export prefixes: [day, evening, night].
-// Heights are the finished floor levels in metres above ground (±0.00) from the building
-// section in "2D Render.dwg". The export's floors 1-17 are the residential floors 11th-27th;
-// the podium view is from the 10th floor amenity deck and the terrace view from the pool terrace.
+// Heights are in metres above ground (shown in feet). Every floor is 3.9 m high (client, December
+// 2026), so a residential floor stands at its number x 3.9 m. The podium deck and the terrace keep
+// their levels from the building section in "2D Render.dwg". The export's floors 1-17 are the
+// residential floors 11th-27th; the podium view is from the 10th floor amenity deck and the terrace
+// view from the pool terrace.
+export const FLOOR_HEIGHT_M = 3.9
+const floorLevel = (n) => Math.round(n * FLOOR_HEIGHT_M * 10) / 10
 const FLOOR_ROWS = [
   ['Terrace', 'TER', 111.3, [18, 19, 38]],
-  ['27th Floor', '27', 105.3, [17, 20, 39]],
-  ['26th Floor', '26', 101.1, [16, 21, 40]],
-  ['25th Floor', '25', 97.2, [15, 22, 41]],
-  ['24th Floor', '24', 93.3, [14, 23, 42]],
-  ['23rd Floor', '23', 89.4, [13, 24, 43]],
-  ['22nd Floor', '22', 85.5, [12, 25, 44]],
-  ['21st Floor', '21', 81.6, [11, 26, 45]],
-  ['20th Floor', '20', 77.7, [10, 27, 46]],
-  ['19th Floor', '19', 73.8, [9, 28, 47]],
-  ['18th Floor', '18', 69.9, [8, 29, 48]],
-  ['17th Floor', '17', 66, [7, 30, 49]],
-  ['16th Floor', '16', 62.1, [6, 31, 50]],
-  ['15th Floor', '15', 58.2, [5, 32, 51]],
-  ['14th Floor', '14', 54.3, [4, 33, 52]],
-  ['13th Floor', '13', 50.4, [3, 34, 53]],
-  ['12th Floor', '12', 46.5, [2, 35, 54]],
-  ['11th Floor', '11', 42.6, [1, 36, 55]],
+  ['27th Floor', '27', floorLevel(27), [17, 20, 39]],
+  ['26th Floor', '26', floorLevel(26), [16, 21, 40]],
+  ['25th Floor', '25', floorLevel(25), [15, 22, 41]],
+  ['24th Floor', '24', floorLevel(24), [14, 23, 42]],
+  ['23rd Floor', '23', floorLevel(23), [13, 24, 43]],
+  ['22nd Floor', '22', floorLevel(22), [12, 25, 44]],
+  ['21st Floor', '21', floorLevel(21), [11, 26, 45]],
+  ['20th Floor', '20', floorLevel(20), [10, 27, 46]],
+  ['19th Floor', '19', floorLevel(19), [9, 28, 47]],
+  ['18th Floor', '18', floorLevel(18), [8, 29, 48]],
+  ['17th Floor', '17', floorLevel(17), [7, 30, 49]],
+  ['16th Floor', '16', floorLevel(16), [6, 31, 50]],
+  ['15th Floor', '15', floorLevel(15), [5, 32, 51]],
+  ['14th Floor', '14', floorLevel(14), [4, 33, 52]],
+  ['13th Floor', '13', floorLevel(13), [3, 34, 53]],
+  ['12th Floor', '12', floorLevel(12), [2, 35, 54]],
+  ['11th Floor', '11', floorLevel(11), [1, 36, 55]],
   ['Podium', 'POD', 36.3, [0, 37, 56]],
 ]
 
@@ -121,8 +125,10 @@ export const WEST_YAW = 1.068
 
 // Home page background panorama (drone shot from the terrace) with a
 // transparent foreground layer of the tower's own balcony on top.
+// It is the same shot as the 360° evening terrace scene, so WEST_YAW holds for it too. It opens
+// facing Haji Ali Dargah (bearing 309.6° from the tower): 61.2° + (309.6° - 270°) = 100.8°.
 export const HOME_PANO = {
   tiles: '/assets/mainpano/tiles/0-dji_0086_terrace---1089m_new',
   foreground: '/assets/mainpano/fg/{f}.webp',
-  startYawDeg: 60,
+  startYawDeg: 100.8,
 }
