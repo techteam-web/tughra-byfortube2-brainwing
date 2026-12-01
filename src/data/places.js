@@ -268,7 +268,8 @@ export const VIEW_LANDMARKS = [
   // shown just above the horizon and without a distance.
   { label: 'Arabian Sea', at: [72.79929, 18.98076], dot: 'gold', placeId: null, area: true },
   { label: 'Mahalaxmi Racecourse', at: [72.81943518650789, 18.98190812658758], dot: 'blue', placeId: 'landmarks:Mahalaxmi Racecourse' },
-  { label: 'Haji Ali Dargah', at: [72.80899889768484, 18.98282067840381], dot: 'blue', placeId: 'landmarks:Haji Ali Dargah' },
+  // Raised a little (radians) so the tag sits above the dargah instead of covering it.
+  { label: 'Haji Ali Dargah', at: [72.80899889768484, 18.98282067840381], dot: 'blue', placeId: 'landmarks:Haji Ali Dargah', lift: 0.035 },
   { label: 'Marine Drive', at: [72.82263750445065, 18.944011065877188], dot: 'blue', placeId: 'landmarks:Marine Drive' },
 ]
 

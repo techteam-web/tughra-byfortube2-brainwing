@@ -104,7 +104,7 @@ export default function Views() {
         el.className = 'pano-hotspot'
         // Places sit where they are seen, below the horizon by the angle down from this floor
         // (in Marzipano a positive pitch looks down); an area (the sea) is named just above it.
-        const pitch = l.area ? -0.035 : Math.atan(floor.height / (l.km * 1000))
+        const pitch = l.area ? -0.035 : Math.atan(floor.height / (l.km * 1000)) - (l.lift ?? 0)
         scene.hotspotContainer().createHotspot(el, { yaw: l.yaw, pitch })
         return el
       })
