@@ -98,7 +98,10 @@ const CATEGORIES_RAW = [
         via: [[72.817984, 18.957435]],
         routeTo: [72.81483, 18.95455],
       },
-      { name: 'Hanging Gardens', note: 'Malabar Hill Gardens', at: [72.804904, 18.956692] },
+      // The route ends at the gate on B G Kher Marg (Ridge Road). Without this it ends in the Coastal
+      // Road tunnel under the gardens, 7 km round. Gibbs Road, the direct way up from Kemps Corner, is
+      // one-way downhill, so the shortest drive (4.8 km) goes up by Napean Sea Road; walking takes Gibbs Road.
+      { name: 'Hanging Gardens', note: 'Malabar Hill Gardens', at: [72.804904, 18.956692], routeTo: [72.805931, 18.956916] },
       // Pinned on Marine Drive opposite Charni Road station. The route runs west along Sardar
       // Vallabhbhai Patel Road to Opera House, down to Chowpatty, then along Marine Drive to the pin.
       {
@@ -107,7 +110,14 @@ const CATEGORIES_RAW = [
         at: [72.816637, 18.952504],
         via: [[72.817984, 18.957435]],
       },
-      { name: 'Gateway of India', note: 'Heritage Monument', at: [72.83464650481335, 18.922018113532324] },
+      // The route follows the sea front: Opera House, Chowpatty, the length of Marine Drive to Nariman
+      // Point, then east along Madame Cama Road to Regal Circle and the Gateway.
+      {
+        name: 'Gateway of India',
+        note: 'Heritage Monument',
+        at: [72.83464650481335, 18.922018113532324],
+        via: [[72.817984, 18.957435], [72.824284, 18.937999], [72.826869, 18.926545]],
+      },
     ],
   },
   // Drive figures on the places below were supplied by the client (December 2026).
