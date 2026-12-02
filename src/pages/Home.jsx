@@ -11,8 +11,8 @@ import { introDone } from '../lib/intro'
 import { MobileHeader } from '../components/MobileNav'
 
 /**
- * The drone panorama with the tower's balcony layered on top, kept in sync. It opens facing Haji Ali
- * and starts turning only once the intro has finished, so visitors arrive on that view.
+ * The drone panorama with the tower's balcony layered on top, kept in sync. It opens on the sunset
+ * view the client chose and starts turning only once the intro has finished, so visitors arrive on that view.
  */
 function HomePanorama() {
   const bgRef = useRef(null)
@@ -49,7 +49,7 @@ function HomePanorama() {
     const sync = () => fgView.setParameters(view.parameters())
     view.addEventListener('change', sync)
 
-    // Hold the Haji Ali view for a moment after the intro, then start turning.
+    // Hold the opening view for a moment after the intro, then start turning.
     let turnTimer = 0
     let alive = true
     if (!prefersReducedMotion()) introDone.then(() => alive && (turnTimer = setTimeout(() => startAutorotate(bgViewer), 4000)))
@@ -111,12 +111,12 @@ export default function Home() {
               From Ordinary.
             </h1>
             <p className="hero-in mt-5 max-w-[420px] text-[15px] leading-relaxed text-ink/80">
-              Spacious 4 &amp; 5 BHK sky residences crowned in architectural copper, rising 365 feet above Mumbai
+              Spacious 4 &amp; 5 BHK sky residences crowned in architectural copper, rising 111.3 m above Mumbai
               Central and the Arabian Sea.
             </p>
             <div className="hero-in pointer-events-auto mt-8 flex items-center gap-3">
-              <Link to="/views" className="btn-gold h-11 px-6 text-[14px]">
-                Explore 360° Views
+              <Link to="/explore" className="btn-gold h-11 px-6 text-[14px]">
+                Explore <ArrowRight size={16} />
               </Link>
               <Link to="/floor-plans" className="btn-outline h-11 px-6 text-[14px]">
                 View Floor Plans
@@ -145,11 +145,11 @@ export default function Home() {
               From Ordinary.
             </h1>
             <p className="hero-in mt-3 text-[14px] leading-relaxed text-ink/80 md:text-[16px] land:mt-1.5">
-              365 ft sky terrace overlooking the Arabian Sea.
+              111.3 m sky terrace overlooking the Arabian Sea.
             </p>
             <div className="hero-in mt-5 compact:mt-3">
-              <Link to="/views" className="btn-gold pointer-events-auto h-12 w-full text-[15px] compact:h-11 md:w-80 land:h-10 land:w-60">
-                Explore 360° Views <ArrowRight size={16} />
+              <Link to="/explore" className="btn-gold pointer-events-auto h-12 w-full text-[15px] compact:h-11 md:w-80 land:h-10 land:w-60">
+                Explore <ArrowRight size={16} />
               </Link>
             </div>
           </section>

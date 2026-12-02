@@ -125,10 +125,10 @@ export const WEST_YAW = 1.068
 
 // Home page background panorama (drone shot from the terrace) with a
 // transparent foreground layer of the tower's own balcony on top.
-// It is the same shot as the 360° evening terrace scene, so WEST_YAW holds for it too. It opens
-// facing Haji Ali Dargah (bearing 309.6° from the tower): 61.2° + (309.6° - 270°) = 100.8°.
+// It is the same shot as the 360° evening terrace scene, so WEST_YAW holds for it too. It opens on the
+// sunset over the sea, the view the client chose (Haji Ali Dargah itself is at 100.8°), then turns.
 export const HOME_PANO = {
   tiles: '/assets/mainpano/tiles/0-dji_0086_terrace---1089m_new',
   foreground: '/assets/mainpano/fg/{f}.webp',
-  startYawDeg: 100.8,
+  startYawDeg: 75,
 }

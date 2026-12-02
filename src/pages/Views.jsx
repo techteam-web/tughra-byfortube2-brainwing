@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, ChevronDown, ChevronUp, Moon, Navigation, Sun, Sunset } from 'lucide-react'
 import { LIGHT_MODES, PANO_FACE_SIZE, PANO_FLOORS, PANO_LEVELS, PANO_TILE_ROOT, SCENES, WEST_YAW } from '../data/panos'
-import { DIRECTION_HINTS, TOWER, VIEW_LANDMARKS, bearingDeg, distanceKm } from '../data/places'
+import { DIRECTION_HINTS } from '../data/places'
 import { Marzipano, compassName, createViewer, deg, destroyViewer, onFirstDrag, rad, tiledSource } from '../lib/pano'
 import { useIsDesktop } from '../lib/hooks'
 import { Chrome, DragHint, EyeToggle, Segmented } from '../components/ui'
@@ -12,19 +11,12 @@ import { MobileHeader } from '../components/MobileNav'
 const MODE_ICONS = { day: Sun, evening: Sunset, night: Moon }
 const MODE_OPTIONS = LIGHT_MODES.map((m) => ({ value: m.key, label: m.label, Icon: MODE_ICONS[m.key] }))
 const DEFAULT_FLOOR = 1 // 27th Floor, the highest residential floor
-// Heights are kept in metres and shown in feet only.
-const fmtHeight = (h) => `${Math.round(h / 0.3048)} ft`
+// Heights are shown in metres, to one decimal place.
+const fmtHeight = (h) => `${Number(h.toFixed(1))} m`
 // The floor plans for the floor in view: a residential floor opens its own plans, the podium deck the
 // amenity level's plan. The terrace has no plan, so it opens the tower to pick a floor.
 const planLink = (floor) =>
   floor.short === 'TER' ? '/floor-plans' : `/floor-plans?level=${floor.short === 'POD' ? 'amenities' : `f${floor.short}`}&plans=1`
-
-// Landmarks are placed by real-world bearing; pitch dips with distance and floor height.
-const LANDMARKS = VIEW_LANDMARKS.map((l) => ({
-  ...l,
-  km: distanceKm(TOWER.at, l.at),
-  yaw: WEST_YAW + rad(bearingDeg(TOWER.at, l.at) - 270),
-}))
 
 function parseFloor(value) {
   const i = PANO_FLOORS.findIndex((f) => f.short === value)
@@ -33,7 +25,6 @@ function parseFloor(value) {
 
 export default function Views() {
   const isDesktop = useIsDesktop()
-  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const floorIndex = parseFloor(params.get('floor'))
   const mode = LIGHT_MODES.some((m) => m.key === params.get('mode')) ? params.get('mode') : 'evening'
@@ -42,11 +33,9 @@ export default function Views() {
   const panoRef = useRef(null)
   const [viewer, setViewer] = useState(null)
   const scenesRef = useRef(new Map())
-  const [hotspotHosts, setHotspotHosts] = useState(null)
   const [bearing, setBearing] = useState(270)
   const [dragged, setDragged] = useState(false)
   const [hidden, setHidden] = useState(false)
-  const tagPress = useRef(null)
 
   const setFloorAndMode = useCallback(
     (nextFloor, nextMode) => {
@@ -99,16 +88,7 @@ export default function Views() {
         view,
         pinFirstLevel: true,
       })
-      const hosts = LANDMARKS.map((l) => {
-        const el = document.createElement('div')
-        el.className = 'pano-hotspot'
-        // Places sit where they are seen, below the horizon by the angle down from this floor
-        // (in Marzipano a positive pitch looks down); an area (the sea) is named just above it.
-        const pitch = l.area ? -0.035 : Math.atan(floor.height / (l.km * 1000)) - (l.lift ?? 0)
-        scene.hotspotContainer().createHotspot(el, { yaw: l.yaw, pitch })
-        return el
-      })
-      entry = { scene, hosts }
+      entry = { scene }
       scenes.set(id, entry)
     }
     const current = viewer.scene()
@@ -117,39 +97,11 @@ export default function Views() {
       entry.scene.view().setParameters({ yaw, pitch, fov })
     }
     entry.scene.switchTo({ transitionDuration: current ? 450 : 0 })
-    setHotspotHosts(entry.hosts)
   }, [viewer, floor, mode])
 
   const direction = compassName(bearing)
   const facing = `Facing ${direction} · ${DIRECTION_HINTS[direction]}`
   const modeLabel = LIGHT_MODES.find((m) => m.key === mode).label
-
-  const tags =
-    hotspotHosts &&
-    LANDMARKS.map((l, i) =>
-      createPortal(
-        <button
-          type="button"
-          onPointerDown={(e) => (tagPress.current = { x: e.clientX, y: e.clientY })}
-          onClick={(e) => {
-            // Ignore the click that ends a drag which happened to start on a tag.
-            const p = tagPress.current
-            tagPress.current = null
-            if (p && e.detail > 0 && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 6) return
-            navigate(l.placeId ? `/location?place=${encodeURIComponent(l.placeId)}` : '/location')
-          }}
-          className={`glass -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full px-3 py-1.5 text-[12px] font-medium text-ink transition hover:border-white/40 ${
-            hidden ? 'hidden' : 'flex'
-          }`}
-          title={l.placeId ? 'Show on the location map' : 'Open the location map'}
-        >
-          <span className={`h-1.5 w-1.5 rounded-full ${l.dot === 'gold' ? 'bg-gold' : 'bg-route'}`} />
-          {l.area ? l.label : `${l.label} · ${l.km.toFixed(1)} km`}
-        </button>,
-        hotspotHosts[i],
-        l.label,
-      ),
-    )
 
   const compassPill = (
     <div className="glass flex items-center gap-2 rounded-full px-4 py-2 text-[12px] font-medium" aria-live="polite">
@@ -163,7 +115,6 @@ export default function Views() {
       <div className="absolute inset-0 flex flex-col pb-[var(--nav-h)]">
         <div className="relative min-h-0 flex-1">
           <div ref={panoRef} className="absolute inset-0" />
-          {tags}
           <MobileHeader />
           <Chrome hidden={hidden} className="pointer-events-none absolute inset-x-0 top-0 flex justify-center pt-[calc(max(0.5rem,env(safe-area-inset-top))+3rem)] land:pt-[calc(max(0.375rem,env(safe-area-inset-top))+2.5rem)]">
             {compassPill}
@@ -211,7 +162,6 @@ export default function Views() {
   return (
     <div className="absolute inset-0">
       <div ref={panoRef} className="absolute inset-0" />
-      {tags}
 
       <Chrome hidden={hidden}>
         <div className="pointer-events-none absolute left-1/2 top-[88px] -translate-x-1/2">{compassPill}</div>

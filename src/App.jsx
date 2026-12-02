@@ -13,6 +13,7 @@ import Home from './pages/Home'
 
 gsap.registerPlugin(useGSAP)
 
+const Explore = lazy(() => import('./pages/Explore'))
 const Vision = lazy(() => import('./pages/Vision'))
 const Views = lazy(() => import('./pages/Views'))
 const FloorPlans = lazy(() => import('./pages/FloorPlans'))
@@ -50,6 +51,7 @@ export default function App() {
         <Suspense fallback={<div className="h-full w-full bg-bg" />}>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/explore" element={<Explore />} />
             <Route path="/vision" element={<Vision />} />
             <Route path="/views" element={<Views />} />
             <Route path="/floor-plans" element={<FloorPlans />} />

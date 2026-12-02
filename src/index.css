@@ -177,14 +177,6 @@ button {
   }
 }
 
-/* Marzipano hotspots must not catch drags except on the tag itself. */
-.pano-hotspot {
-  pointer-events: none;
-}
-.pano-hotspot > * {
-  pointer-events: auto;
-}
-
 /* Desktop map: lift its credits and zoom buttons above the Brainwing logo. */
 @media (min-width: 1024px) {
   .maplibregl-ctrl-bottom-right {

@@ -83,3 +83,15 @@ export const GALLERY = {
 }
 
 export const BOOK_VISIT_PHOTO = img('exterior/golden-hour', 'Tughra Royale tower at golden hour')
+
+// Pictures for the Explore page's cards, one per page (the label comes from NAV_LINKS).
+// The Overview, 360°, Floor Plans and Location pictures are captures of those pages.
+export const PAGE_THUMBS = {
+  '/': '/media/explore/overview.webp',
+  '/vision': '/media/exterior/golden-hour-sm.webp',
+  '/views': '/media/explore/views.webp',
+  '/floor-plans': '/media/explore/plans.webp',
+  '/amenities': '/media/amenities/pool-sm.webp',
+  '/location': '/media/explore/location.webp',
+  '/gallery': '/media/exterior/evening-wide-sm.webp',
+}

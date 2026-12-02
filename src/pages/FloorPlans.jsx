@@ -128,7 +128,19 @@ export default function FloorPlans() {
     </div>
   )
 
-  const rows = [{ name: 'Carpet area', area: home.carpetArea }, ...home.rooms, { name: 'Balcony', area: home.balcony }]
+  const rows = [
+    { name: 'Carpet area', area: home.carpetArea },
+    ...home.rooms,
+    { name: 'Balcony', area: home.balcony },
+  ]
+
+  // Plain text above the layout card: the same for every residential floor (3.9 m).
+  const floorHeight = (
+    <p className="px-6 font-display text-[18px] text-[var(--fp-ink)] max-lg:px-4 max-lg:text-[16px] land:text-[14px]">
+      Floor-to-floor height{' '}
+      <span className="whitespace-nowrap font-semibold text-[var(--fp-accent)] lg:mt-0.5 lg:block lg:text-[26px] lg:leading-tight">12.8 ft</span>
+    </p>
+  )
 
   const layoutCard = (
     <div className="rounded-xl bg-[var(--fp-panel)] px-6 py-5 compact:py-3 [@media(max-height:650px)]:py-2">
@@ -247,6 +259,7 @@ export default function FloorPlans() {
           </section>
 
           <aside className="fp-in flex flex-col gap-3 self-center">
+            {floorHeight}
             {layoutCard}
             {enquire}
           </aside>
@@ -305,6 +318,7 @@ export default function FloorPlans() {
                 showBoth ? 'shrink-0' : `absolute inset-0 ${section === 'details' ? '' : 'invisible'}`
               }`}
             >
+              {floorHeight}
               {compactLayoutCard}
               {enquire}
             </div>
