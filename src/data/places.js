@@ -77,7 +77,8 @@ const CATEGORIES_RAW = [
       // Drive figures for the Sea Link and CSMT were supplied by the client; the roads come from routing.
       { name: 'Bandra-Worli Sea Link', note: 'Worli Entry', at: [72.81326584277458, 19.004502448937217], trip: { drive: { km: 7.8, minutes: 17 } } },
       { name: 'CSMT', note: 'Central & Harbour Lines', at: [72.8357071761353, 18.94015117385], trip: { drive: { km: 6.3, minutes: 15 } } },
-      { name: 'Airport Terminal 2', note: 'International & Domestic Flights', at: [72.87340451300028, 19.103820561169737], trip: { drive: { km: 22.5, minutes: 32 } } },
+      // Shortest road route (Parel, Dadar, Sion, LBS Marg, Kurla); distance and time come from routing.
+      { name: 'Airport Terminal 2', note: 'International & Domestic Flights', at: [72.87340451300028, 19.103820561169737] },
     ],
   },
   {
