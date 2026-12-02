@@ -95,8 +95,15 @@ const CATEGORIES_RAW = [
       // Routes end at the junction where the Girgaon road meets the sea front (no loop past the beach).
       { name: 'Girgaon Chowpatty', note: 'Seafront Beach', at: [72.81462368338347, 18.954420255468246], routeTo: CHOWPATTY_JUNCTION },
       { name: 'Hanging Gardens', note: 'Malabar Hill Gardens', at: [72.804904, 18.956692] },
-      // Routes end where Marine Drive starts, at the Chowpatty end.
-      { name: 'Marine Drive', note: 'Queen’s Necklace Promenade', at: [72.82263750445065, 18.944011065877188], routeTo: CHOWPATTY_JUNCTION },
+      // The route runs west along Sardar Vallabhbhai Patel Road to Opera House, down to Chowpatty,
+      // then along Marine Drive and ends on it opposite Charni Road station.
+      {
+        name: 'Marine Drive',
+        note: 'Queen’s Necklace Promenade',
+        at: [72.82263750445065, 18.944011065877188],
+        via: [[72.817984, 18.957435]],
+        routeTo: [72.816637, 18.952504],
+      },
       { name: 'Gateway of India', note: 'Heritage Monument', at: [72.83464650481335, 18.922018113532324] },
     ],
   },
@@ -224,7 +231,8 @@ const routeCache = new Map()
  * Fetch a road route from the tower to a place. Falls back to a curved line if routing is unavailable.
  * A place with a fixed `path` is drawn along it. A place's `trip` figures for a mode, when given,
  * replace the measured distance and time. A place's `routeTo` is where the road route ends, when
- * that differs from its pin (cars cannot reach the pin, or would have to loop past it).
+ * that differs from its pin (cars cannot reach the pin, or would have to loop past it), and its
+ * `via` points are passed on the way, to keep the route on the roads it should take.
  */
 export function fetchRoute(place, mode) {
   const fixed = place.trip?.[mode]
@@ -239,7 +247,8 @@ export function fetchRoute(place, mode) {
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), 8000)
   const end = place.routeTo ?? place.at
-  const url = `${TRAVEL_MODES[mode].osrm}/${TOWER.at.join(',')};${end.join(',')}?overview=full&geometries=geojson`
+  const stops = [TOWER.at, ...(place.via ?? []), end].map((p) => p.join(',')).join(';')
+  const url = `${TRAVEL_MODES[mode].osrm}/${stops}?overview=full&geometries=geojson`
   const promise = fetch(url, { signal: ctrl.signal })
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
     .then((data) => {
