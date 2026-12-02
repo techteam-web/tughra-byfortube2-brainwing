@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Compass, Home, Images, LayoutGrid, MapPin, Quote, Sparkles } from 'lucide-react'
 import { GALLERY, PAGE_THUMBS } from '../data/media'
 import { NAV_LINKS } from '../data/site'
 import { prefersReducedMotion, useIsDesktop } from '../lib/hooks'
@@ -21,11 +21,22 @@ const BLURBS = {
 }
 const SECTIONS = NAV_LINKS.filter((l) => BLURBS[l.to])
 
+// The same icons as the phone menu.
+const ICONS = {
+  '/': Home,
+  '/vision': Quote,
+  '/views': Compass,
+  '/floor-plans': LayoutGrid,
+  '/amenities': Sparkles,
+  '/location': MapPin,
+  '/gallery': Images,
+}
+
 // Seven cards. Laptop, tablet and sideways phone: four on top and three centred below (a 24-column
 // grid, six columns a card). Upright phone: Overview as a wide card on top, the other six two across.
 const WIDE = 'md:col-span-6 land:col-span-6'
 // Pictures of the whole tower: shown whole (over a soft blurred copy) so the building is never cut.
-const WHOLE = new Set(['/vision', '/floor-plans'])
+const WHOLE = new Set(['/', '/vision'])
 const CARD_SPANS = [
   `col-span-2 ${WIDE}`,
   WIDE,
@@ -94,37 +105,49 @@ export default function Explore() {
           aria-label="Sections"
           className="mt-4 grid min-h-0 flex-1 grid-cols-2 grid-rows-4 gap-2.5 xs:gap-3 md:grid-cols-24 md:grid-rows-2 lg:mt-6 lg:gap-4 compact:mt-3 land:mt-0 land:grid-cols-24 land:grid-rows-2 land:gap-2"
         >
-          {SECTIONS.map((s, i) => (
-            <Link
-              key={s.to}
-              to={s.to}
-              className={`group flex min-h-0 flex-col overflow-hidden rounded-2xl border border-white/20 bg-[#1d1713] shadow-xl shadow-black/50 transition duration-300 hover:-translate-y-1 hover:border-gold ${CARD_SPANS[i]}`}
-            >
-              <div className="relative min-h-0 flex-1 overflow-hidden">
-                {WHOLE.has(s.to) && (
-                  <img src={PAGE_THUMBS[s.to]} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-xl" />
-                )}
-                <img
-                  src={PAGE_THUMBS[s.to]}
-                  alt=""
-                  className={`absolute inset-0 h-full w-full transition duration-700 group-hover:scale-105 ${WHOLE.has(s.to) ? 'object-contain' : 'object-cover'}`}
-                />
-                <span className="absolute left-2.5 top-2 font-display text-[12px] tabular-nums text-ink/80 drop-shadow lg:left-4 lg:top-3 lg:text-[13px]">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-              </div>
-              <div className="flex shrink-0 items-center justify-between gap-2 px-3 py-2 lg:px-5 lg:py-3.5 land:py-1.5">
-                <div className="min-w-0">
-                  <p className="truncate font-display text-[15px] font-semibold xs:text-[16px] lg:text-[19px] land:text-[14px]">{s.label}</p>
-                  <p className="hidden truncate text-[12px] text-ink/65 xs:block lg:text-[13px] land:hidden compact:max-lg:hidden">{BLURBS[s.to]}</p>
+          {SECTIONS.map((s, i) => {
+            const Icon = ICONS[s.to]
+            const whole = WHOLE.has(s.to)
+            return (
+              <Link
+                key={s.to}
+                to={s.to}
+                className={`group relative flex min-h-0 flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#17110d] shadow-[0_18px_40px_-12px_rgb(0_0_0/0.7)] transition duration-500 hover:-translate-y-1 hover:border-gold/80 hover:shadow-[0_22px_50px_-12px_rgb(212_168_90/0.35)] ${CARD_SPANS[i]}`}
+              >
+                {/* Picture */}
+                <div className="relative min-h-0 flex-1 overflow-hidden">
+                  {whole && <img src={PAGE_THUMBS[s.to]} alt="" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-80 blur-2xl saturate-150" />}
+                  <img
+                    src={PAGE_THUMBS[s.to]}
+                    alt=""
+                    className={`absolute inset-0 h-full w-full transition duration-[900ms] ease-out group-hover:scale-[1.06] ${whole ? 'object-contain' : 'object-cover'}`}
+                  />
+                  {/* Soft shade at the foot of the picture so it melts into the panel. */}
+                  <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#17110d] to-transparent" />
+                  <span className="absolute left-2.5 top-2.5 rounded-full border border-white/15 bg-black/45 px-2 py-0.5 font-display text-[11px] tabular-nums tracking-[0.12em] text-ink/85 lg:left-3.5 lg:top-3.5 lg:text-[12px]">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
                 </div>
-                <ArrowUpRight
-                  size={isDesktop ? 20 : 16}
-                  className="shrink-0 text-gold transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                />
-              </div>
-            </Link>
-          ))}
+
+                {/* Name panel, with the icon sitting on its top edge */}
+                <div className="relative shrink-0 border-t border-gold/25 px-3 pb-2.5 pt-6 xs:pt-7 lg:px-5 lg:pb-4 lg:pt-8 compact:pt-5 land:pb-1.5 land:pt-4">
+                  <span className="absolute left-3 top-0 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-gold/60 bg-[#17110d] text-gold shadow-lg shadow-black/50 transition duration-300 group-hover:border-gold group-hover:bg-gold group-hover:text-[#1a130d] xs:h-10 xs:w-10 lg:left-5 lg:h-12 lg:w-12 compact:h-8 compact:w-8 land:h-7 land:w-7">
+                    <Icon className="h-4 w-4 xs:h-[18px] xs:w-[18px] lg:h-[22px] lg:w-[22px] land:h-3.5 land:w-3.5" strokeWidth={1.6} />
+                  </span>
+                  <div className="flex items-end justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate font-display text-[15px] font-semibold xs:text-[16px] lg:text-[19px] land:text-[14px]">{s.label}</p>
+                      <p className="mt-0.5 hidden truncate text-[12px] text-ink/60 md:block lg:text-[13px] land:hidden compact:max-lg:hidden">{BLURBS[s.to]}</p>
+                    </div>
+                    <ArrowUpRight
+                      size={isDesktop ? 20 : 16}
+                      className="shrink-0 text-gold transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    />
+                  </div>
+                </div>
+              </Link>
+            )
+          })}
         </nav>
       </div>
     </div>
