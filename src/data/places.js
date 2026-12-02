@@ -19,6 +19,10 @@ const MUMBAI_CENTRAL_STATION = {
 
 // Well-known, highly rated places around Mumbai Central. Most positions were supplied by the client;
 // the rest come from OpenStreetMap (checked November 2026).
+// Waypoints that keep a route on the sea front: Sardar Vallabhbhai Patel Road to Opera House, the
+// length of Marine Drive to Nariman Point, then Madame Cama Road towards Regal Circle.
+const VIA_MARINE_DRIVE = [[72.817984, 18.957435], [72.824284, 18.937999], [72.826869, 18.926545]]
+
 const CATEGORIES_RAW = [
   {
     key: 'connectivity',
@@ -124,7 +128,7 @@ const CATEGORIES_RAW = [
         name: 'Gateway of India',
         note: 'Heritage Monument',
         at: [72.83464650481335, 18.922018113532324],
-        via: [[72.817984, 18.957435], [72.824284, 18.937999], [72.826869, 18.926545]],
+        via: VIA_MARINE_DRIVE,
       },
     ],
   },
@@ -166,7 +170,14 @@ const CATEGORIES_RAW = [
       { name: 'ITC Grand Central', note: 'Luxury Hotel', at: [72.83872472124136, 18.999144728750828], trip: { drive: { minutes: 9 } } },
       { name: 'The Oberoi Mumbai', note: 'Luxury Hotel', at: [72.820585, 18.926984] },
       { name: 'Trident Nariman Point', note: 'Seafront Hotel', at: [72.821126, 18.927838] },
-      { name: 'Taj Mahal Tower', note: 'Heritage Hotel', at: [72.83319317372491, 18.92169981272087], trip: { drive: { minutes: 16 } } },
+      // Same sea-front route as the Gateway of India.
+      {
+        name: 'Taj Mahal Tower',
+        note: 'Heritage Hotel',
+        at: [72.83319317372491, 18.92169981272087],
+        via: VIA_MARINE_DRIVE,
+        trip: { drive: { minutes: 16 } },
+      },
     ],
   },
   {
