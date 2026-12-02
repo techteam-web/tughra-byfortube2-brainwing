@@ -19,6 +19,10 @@ const MUMBAI_CENTRAL_STATION = {
 
 // Well-known, highly rated places around Mumbai Central. Most positions were supplied by the client;
 // the rest come from OpenStreetMap (checked November 2026).
+// Where the Girgaon road meets the sea front at the south end of Chowpatty beach, the start of
+// Marine Drive. Routes to the beach and to Marine Drive end here instead of looping past.
+const CHOWPATTY_JUNCTION = [72.8168, 18.9532]
+
 const CATEGORIES_RAW = [
   {
     key: 'connectivity',
@@ -85,11 +89,14 @@ const CATEGORIES_RAW = [
     label: 'Landmarks',
     places: [
       MUMBAI_CENTRAL_STATION,
-      { name: 'Haji Ali Dargah', note: 'Shrine in the Sea', at: [72.80899889768484, 18.98282067840381] },
+      // The route ends at the Haji Ali junction, where the walkway out to the shrine starts.
+      { name: 'Haji Ali Dargah', note: 'Shrine in the Sea', at: [72.81117407371475, 18.978257278812595] },
       { name: 'Mahalaxmi Racecourse', note: 'Racecourse & Open Grounds', at: [72.81943518650789, 18.98190812658758] },
-      { name: 'Girgaum Chowpatty', note: 'Seafront Beach', at: [72.81462368338347, 18.954420255468246] },
+      // Routes end at the junction where the Girgaon road meets the sea front (no loop past the beach).
+      { name: 'Girgaon Chowpatty', note: 'Seafront Beach', at: [72.81462368338347, 18.954420255468246], routeTo: CHOWPATTY_JUNCTION },
       { name: 'Hanging Gardens', note: 'Malabar Hill Gardens', at: [72.804904, 18.956692] },
-      { name: 'Marine Drive', note: 'Queen’s Necklace Promenade', at: [72.82263750445065, 18.944011065877188] },
+      // Routes end where Marine Drive starts, at the Chowpatty end.
+      { name: 'Marine Drive', note: 'Queen’s Necklace Promenade', at: [72.82263750445065, 18.944011065877188], routeTo: CHOWPATTY_JUNCTION },
       { name: 'Gateway of India', note: 'Heritage Monument', at: [72.83464650481335, 18.922018113532324] },
     ],
   },
@@ -216,7 +223,8 @@ const routeCache = new Map()
 /**
  * Fetch a road route from the tower to a place. Falls back to a curved line if routing is unavailable.
  * A place with a fixed `path` is drawn along it. A place's `trip` figures for a mode, when given,
- * replace the measured distance and time.
+ * replace the measured distance and time. A place's `routeTo` is where the road route ends, when
+ * that differs from its pin (cars cannot reach the pin, or would have to loop past it).
  */
 export function fetchRoute(place, mode) {
   const fixed = place.trip?.[mode]
@@ -230,14 +238,15 @@ export function fetchRoute(place, mode) {
   if (routeCache.has(key)) return routeCache.get(key)
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), 8000)
-  const url = `${TRAVEL_MODES[mode].osrm}/${TOWER.at.join(',')};${place.at.join(',')}?overview=full&geometries=geojson`
+  const end = place.routeTo ?? place.at
+  const url = `${TRAVEL_MODES[mode].osrm}/${TOWER.at.join(',')};${end.join(',')}?overview=full&geometries=geojson`
   const promise = fetch(url, { signal: ctrl.signal })
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
     .then((data) => {
       const route = data.routes?.[0]
       if (!route?.geometry?.coordinates?.length) throw new Error('no route')
       return {
-        coords: [TOWER.at, ...route.geometry.coordinates, place.at],
+        coords: [TOWER.at, ...route.geometry.coordinates, end],
         km: route.distance / 1000,
         minutes: Math.max(1, Math.round(route.duration / 60)),
         ...fixed,
@@ -246,7 +255,7 @@ export function fetchRoute(place, mode) {
     })
     .catch(() => {
       routeCache.delete(key) // allow a retry next time
-      return { coords: curve(TOWER.at, place.at), ...estimateTrip(place, mode) }
+      return { coords: curve(TOWER.at, end), ...estimateTrip(place, mode) }
     })
     .finally(() => clearTimeout(timer))
   routeCache.set(key, promise)
