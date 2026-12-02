@@ -19,10 +19,6 @@ const MUMBAI_CENTRAL_STATION = {
 
 // Well-known, highly rated places around Mumbai Central. Most positions were supplied by the client;
 // the rest come from OpenStreetMap (checked November 2026).
-// Where the Girgaon road meets the sea front at the south end of Chowpatty beach, the start of
-// Marine Drive. Routes to the beach and to Marine Drive end here instead of looping past.
-const CHOWPATTY_JUNCTION = [72.8168, 18.9532]
-
 const CATEGORIES_RAW = [
   {
     key: 'connectivity',
@@ -92,17 +88,24 @@ const CATEGORIES_RAW = [
       // The route ends at the Haji Ali junction, where the walkway out to the shrine starts.
       { name: 'Haji Ali Dargah', note: 'Shrine in the Sea', at: [72.81117407371475, 18.978257278812595] },
       { name: 'Mahalaxmi Racecourse', note: 'Racecourse & Open Grounds', at: [72.81943518650789, 18.98190812658758] },
-      // Routes end at the junction where the Girgaon road meets the sea front (no loop past the beach).
-      { name: 'Girgaon Chowpatty', note: 'Seafront Beach', at: [72.81462368338347, 18.954420255468246], routeTo: CHOWPATTY_JUNCTION },
+      // The route runs west along Sardar Vallabhbhai Patel Road to Opera House, down to Chowpatty and
+      // along Marine Drive to the beach. It ends on the southbound side, beside the pin; routing to the
+      // pin itself would join the northbound side and loop back.
+      {
+        name: 'Girgaon Chowpatty',
+        note: 'Seafront Beach',
+        at: [72.81462368338347, 18.954420255468246],
+        via: [[72.817984, 18.957435]],
+        routeTo: [72.81483, 18.95455],
+      },
       { name: 'Hanging Gardens', note: 'Malabar Hill Gardens', at: [72.804904, 18.956692] },
-      // The route runs west along Sardar Vallabhbhai Patel Road to Opera House, down to Chowpatty,
-      // then along Marine Drive and ends on it opposite Charni Road station.
+      // Pinned on Marine Drive opposite Charni Road station. The route runs west along Sardar
+      // Vallabhbhai Patel Road to Opera House, down to Chowpatty, then along Marine Drive to the pin.
       {
         name: 'Marine Drive',
         note: 'Queen’s Necklace Promenade',
-        at: [72.82263750445065, 18.944011065877188],
+        at: [72.816637, 18.952504],
         via: [[72.817984, 18.957435]],
-        routeTo: [72.816637, 18.952504],
       },
       { name: 'Gateway of India', note: 'Heritage Monument', at: [72.83464650481335, 18.922018113532324] },
     ],
@@ -255,7 +258,7 @@ export function fetchRoute(place, mode) {
       const route = data.routes?.[0]
       if (!route?.geometry?.coordinates?.length) throw new Error('no route')
       return {
-        coords: [TOWER.at, ...route.geometry.coordinates, end],
+        coords: [TOWER.at, ...route.geometry.coordinates, end, ...(place.routeTo ? [place.at] : [])],
         km: route.distance / 1000,
         minutes: Math.max(1, Math.round(route.duration / 60)),
         ...fixed,
