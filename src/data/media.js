@@ -66,7 +66,7 @@ export const AMENITIES = [
 ]
 
 export const HOME_SPECS = [
-  { value: '12.8 ft', title: 'Floor Height', detail: 'Floor-to-Floor Height' }, // 3.9 m
+  { value: '12.9 ft', title: 'Floor Height', detail: 'Floor-to-Floor Height' },
   { value: 'Private Lift', title: 'Private Lift', detail: 'Direct Biometric Entrance Lobby' },
   { value: 'Acoustic Glass', title: 'Acoustic Glass', detail: 'Double-Glazed Low-E Windows' },
   { value: 'VRV & EV', title: 'VRV & EV', detail: 'Climate Control & Charging Ready' },

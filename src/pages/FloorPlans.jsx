@@ -118,7 +118,7 @@ export default function FloorPlans() {
     { name: 'Balcony', area: home.balcony },
   ]
 
-  // Plain text above the layout card: the same for every residential floor (3.9 m).
+  // Plain text above the layout card: the same for every residential floor (12.9 ft).
   const floorHeight = (
     <p className="px-6 font-display text-[18px] text-[var(--fp-ink)] max-lg:px-4 max-lg:text-[16px] land:text-[14px]">
       Floor-to-floor height{' '}
