@@ -122,7 +122,7 @@ export default function FloorPlans() {
   const floorHeight = (
     <p className="px-6 font-display text-[18px] text-[var(--fp-ink)] max-lg:px-4 max-lg:text-[16px] land:text-[14px]">
       Floor-to-floor height{' '}
-      <span className="whitespace-nowrap font-semibold text-[var(--fp-accent)] lg:mt-0.5 lg:block lg:text-[26px] lg:leading-tight">12.8 ft</span>
+      <span className="whitespace-nowrap font-semibold text-[var(--fp-accent)] lg:mt-0.5 lg:block lg:text-[26px] lg:leading-tight">12.9 ft</span>
     </p>
   )
 

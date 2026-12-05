@@ -7,7 +7,7 @@ export const RESIDENCES = [
     title: '4 BHK Home',
     typeName: 'Residence Type A',
     tag: 'Sky Deck',
-    carpetArea: 3640,
+    carpetArea: 4200,
     balcony: 283,
     rooms: [
       { name: 'Living Room', area: 1101 },
@@ -25,7 +25,7 @@ export const RESIDENCES = [
     title: '5 BHK Home',
     typeName: 'Residence Type B',
     tag: 'Dual Corner',
-    carpetArea: 4820,
+    carpetArea: 4200,
     balcony: null,
     rooms: [
       { name: 'Drawing Room', area: null },
