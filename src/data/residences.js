@@ -17,9 +17,7 @@ export const RESIDENCES = [
       { name: 'Media Room', area: 190 },
       { name: 'Island Kitchen', area: 180 },
     ],
-    // Drop the 2D drawing at this path to enable the 2D view and preview.
     plan2d: '/media/plans/4bhk.webp',
-    planPdf: '/plans/tughra-royale-4bhk-plan.pdf',
   },
   {
     id: '5bhk',
@@ -40,7 +38,6 @@ export const RESIDENCES = [
       { name: 'Bedroom 05', area: null },
     ],
     plan2d: '/media/plans/5bhk.webp',
-    planPdf: '/plans/tughra-royale-5bhk-plan.pdf',
   },
 ]
 

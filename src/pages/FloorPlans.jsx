@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
-import { ArrowLeft, Download, FileImage, Minus, Plus } from 'lucide-react'
+import { ArrowLeft, FileImage, Minus, Plus } from 'lucide-react'
 import { DEFAULT_LEVEL, LEVEL_KIND_LABEL, LEVEL_NOTES, LEVEL_PLANS, RESIDENCES, SQFT_TO_SQM, TOWER_LEVELS } from '../data/residences'
 import { prefersReducedMotion, useIsDesktop, useIsRoomy } from '../lib/hooks'
 import { Segmented } from '../components/ui'
@@ -30,22 +30,6 @@ function formatArea(sqft, unit) {
   return unit === 'sqm'
     ? `${(sqft * SQFT_TO_SQM).toLocaleString('en-IN', { maximumFractionDigits: 1 })} sq.m`
     : `${sqft.toLocaleString('en-IN')} sq.ft`
-}
-
-/** True when the plan PDF really exists (the dev server answers missing files with the app's HTML). */
-function usePdfAvailable(url) {
-  const [ok, setOk] = useState(false)
-  useEffect(() => {
-    let alive = true
-    setOk(false)
-    fetch(url, { method: 'HEAD' })
-      .then((r) => alive && setOk(r.ok && (r.headers.get('content-type') || '').includes('pdf')))
-      .catch(() => {})
-    return () => {
-      alive = false
-    }
-  }, [url])
-  return ok
 }
 
 export default function FloorPlans() {
@@ -328,7 +312,6 @@ export default function FloorPlans() {
 
       {plansOpen && (
         <PlansView
-          key={home.id}
           home={home}
           level={level}
           unit={unit}
@@ -348,8 +331,28 @@ export default function FloorPlans() {
  */
 function PlansView({ home, level, unit, isDesktop, onHome, onClose, unitToggle }) {
   const levelPlan = LEVEL_PLANS[level.id]
-  const pdfReady = usePdfAvailable(home.planPdf)
   const panel = useRef(null)
+
+  // Load every home's plan up front, so switching homes never waits for a download.
+  useEffect(() => {
+    RESIDENCES.forEach((r) => r.plan2d && (new Image().src = r.plan2d))
+  }, [])
+
+  // Switching homes: the new plan slides in from the side of the home picked, and the area fades across.
+  const lastHome = useRef(home.id)
+  useEffect(() => {
+    const prev = lastHome.current
+    lastHome.current = home.id
+    if (prev === home.id || prefersReducedMotion() || !panel.current) return
+    const order = (id) => RESIDENCES.findIndex((r) => r.id === id)
+    const dir = order(home.id) > order(prev) ? 1 : -1
+    gsap.fromTo(
+      panel.current.querySelectorAll('.plan-art'),
+      { autoAlpha: 0, xPercent: 5 * dir, scale: 0.985 },
+      { autoAlpha: 1, xPercent: 0, scale: 1, duration: 0.75, ease: 'power2.out', clearProps: 'transform' },
+    )
+    gsap.fromTo(panel.current.querySelectorAll('.pv-area'), { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out' })
+  }, [home.id])
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose()
@@ -394,20 +397,11 @@ function PlansView({ home, level, unit, isDesktop, onHome, onClose, unitToggle }
         <span className="text-[12px] uppercase tracking-[0.22em] text-[var(--fp-accent)]">Carpet area</span>
         {unitToggle}
       </div>
-      <p className="mt-1 font-display text-[22px] font-medium">{formatArea(home.carpetArea, unit)}</p>
+      <p className="pv-area mt-1 font-display text-[22px] font-medium">{formatArea(home.carpetArea, unit)}</p>
       <div className="mt-3 flex flex-col gap-2">
         <Link to={`/book-visit?home=${home.id}`} className="btn-gold h-10 text-[13px]">
           Enquire About This Home
         </Link>
-        {pdfReady ? (
-          <a href={home.planPdf} download className="btn-outline h-10 border-[var(--fp-ink)]/25 bg-transparent text-[13px] text-[var(--fp-ink)]">
-            <Download size={14} /> Download 2D Plan PDF
-          </a>
-        ) : (
-          <button type="button" disabled className="btn-outline h-10 border-[var(--fp-ink)]/25 bg-transparent text-[13px] text-[var(--fp-ink)]" title="The plan PDF has not been uploaded yet">
-            <Download size={14} /> 2D Plan PDF · Coming Soon
-          </button>
-        )}
       </div>
     </div>
   )
@@ -523,13 +517,16 @@ function PlanDrawing({ src, alt, emptyText }) {
         setDragging(false)
       }}
     >
-      <img
-        src={src}
-        alt={alt}
-        draggable={false}
-        className="h-full w-full object-contain p-3 pt-16 lg:p-14"
-        style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`, transition: dragging ? 'none' : 'transform 0.2s ease-out' }}
-      />
+      {/* .plan-art is what slides in when the home changes; the image inside carries zoom and drag. */}
+      <div className="plan-art absolute inset-0">
+        <img
+          src={src}
+          alt={alt}
+          draggable={false}
+          className="h-full w-full object-contain p-3 pt-16 lg:p-14"
+          style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`, transition: dragging ? 'none' : 'transform 0.2s ease-out' }}
+        />
+      </div>
       <div className="absolute bottom-4 right-4 flex flex-col gap-2 lg:bottom-6 lg:right-6 max-lg:land:bottom-7">
         <button type="button" aria-label="Zoom in" className={zoomBtn} disabled={zoom >= 4} onClick={() => zoomTo(zoom + 0.5)}>
           <Plus size={16} />
