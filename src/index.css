@@ -184,6 +184,28 @@ button {
   }
 }
 
+/* Portrait placeholders: a soft band of light drifting across until the real photo arrives. */
+@keyframes ph-sweep {
+  from {
+    transform: translateX(-130%);
+  }
+  to {
+    transform: translateX(130%);
+  }
+}
+.ph-sweep::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 32%, rgb(230 196 138 / 0.1) 50%, transparent 68%);
+  animation: ph-sweep 3.2s var(--ease-silk) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ph-sweep::after {
+    animation: none;
+  }
+}
+
 /* MapLibre controls in the site palette. */
 .maplibregl-ctrl-group {
   background: var(--color-panel) !important;
