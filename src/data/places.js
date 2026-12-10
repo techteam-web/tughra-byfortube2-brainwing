@@ -238,7 +238,8 @@ export const TRAVEL_MODES = {
     label: 'By Car',
     short: 'by car',
     osrm: 'https://routing.openstreetmap.de/routed-car/route/v1/driving',
-    kmh: 28,
+    // Average city speed, matching the drive figures the client supplied (34.2 km in 86 min).
+    kmh: 24,
   },
   walk: {
     label: 'Walking',
@@ -289,7 +290,9 @@ export function fetchRoute(place, mode) {
       return {
         coords: [TOWER.at, ...route.geometry.coordinates, end, ...(place.routeTo ? [place.at] : [])],
         km: route.distance / 1000,
-        minutes: Math.max(1, Math.round(route.duration / 60)),
+        // The router assumes empty roads (about 48 km/h by car), far quicker than Mumbai traffic, so
+        // the time follows from the distance at the mode's city speed unless the router is slower.
+        minutes: Math.max(1, Math.round(route.duration / 60), Math.round((route.distance / 1000 / TRAVEL_MODES[mode].kmh) * 60)),
         ...fixed,
         approx: false,
       }
