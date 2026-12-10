@@ -100,7 +100,7 @@ function Dots({ active, onChoose, className = '' }) {
       {VISIONS.map((v) => {
         const on = v.id === active.id
         return (
-          <button key={v.id} type="button" aria-label={v.heading} aria-current={on} onClick={() => onChoose(v.id)} className="p-1.5">
+          <button key={v.id} type="button" aria-label={v.heading} aria-current={on} onClick={() => onChoose(v.id)} className="rounded-full p-1.5">
             <span className={`block h-1.5 rounded-full transition-all duration-300 ${on ? 'w-6 bg-gold' : 'w-1.5 bg-ink/30 hover:bg-ink/60'}`} />
           </button>
         )
@@ -153,28 +153,28 @@ export default function Vision() {
   const [params, setParams] = useSearchParams()
   const active = VISIONS.find((v) => v.id === params.get('by')) ?? VISIONS[0]
   const root = useRef(null)
-  const pager = useRef(null)
-  const [page, setPage] = useState(0)
-
-  // Phones and short screens swipe through the paragraphs one at a time, so the page never scrolls.
-  const paged = !isDesktop && !isRoomy
+  const words = useRef(null)
 
   const choose = (id) => {
     const next = new URLSearchParams(params)
     next.set('by', id)
     setParams(next, { replace: true })
-    setPage(0)
   }
   const index = VISIONS.indexOf(active)
-  const step = (dir) => choose(VISIONS[(index + dir + VISIONS.length) % VISIONS.length].id)
+  // Which way the last switch went: forward (1) or back (-1). On phones the new person's words
+  // slide in from that side, like turning a page.
+  const direction = useRef(1)
+  const step = (dir) => {
+    direction.current = dir
+    choose(VISIONS[(index + dir + VISIONS.length) % VISIONS.length].id)
+  }
 
   // A tap or click anywhere on the page goes on to the next person; a swipe goes forward (to the
-  // left) or back (to the right). Buttons and links keep their own clicks, and the paragraph
-  // pager on phones keeps its own swipes.
+  // left) or back (to the right). Buttons and links keep their own clicks.
   const gesture = useRef(null)
   const surface = {
     onPointerDown: (e) => {
-      gesture.current = e.target.closest('a, button, [data-pager]') ? null : { x: e.clientX, y: e.clientY }
+      gesture.current = e.target.closest('a, button') ? null : { x: e.clientX, y: e.clientY }
     },
     onPointerUp: (e) => {
       const g = gesture.current
@@ -206,21 +206,23 @@ export default function Vision() {
     { scope: root },
   )
 
-  // Switching between the architect and the interior designers: the new words rise in, while
-  // the portraits crossfade.
+  // Switching between the architect and the interior designers: the new words rise in (on
+  // phones and tablets, slide in from the side they were swiped from), while the portraits
+  // crossfade.
   const first = useRef(true)
   useEffect(() => {
     if (first.current) {
       first.current = false
       return
     }
-    pager.current?.scrollTo({ left: 0 })
+    words.current?.scrollTo({ top: 0 })
     if (prefersReducedMotion() || !root.current) return
     gsap.fromTo(
       root.current.querySelectorAll('.vi-swap'),
-      { opacity: 0, y: 14 },
-      { opacity: 1, y: 0, duration: 0.6, stagger: 0.06, ease: 'power3.out', clearProps: 'opacity,transform' },
+      window.matchMedia('(min-width: 1024px)').matches ? { opacity: 0, y: 14 } : { opacity: 0, x: direction.current * 48 },
+      { opacity: 1, x: 0, y: 0, duration: 0.6, stagger: 0.05, ease: 'power3.out', clearProps: 'opacity,transform' },
     )
+    direction.current = 1
   }, [active.id])
 
   // Both people's words are laid out in the same place, only the chosen one showing, so the
@@ -240,7 +242,16 @@ export default function Vision() {
   )
 
   const portraits = (className) => <Portraits active={active} className={className} />
-  const dots = (className = '') => <Dots active={active} onChoose={choose} className={`vi-in ${className}`} />
+  const dots = (className = '') => (
+    <Dots
+      active={active}
+      onChoose={(id) => {
+        direction.current = VISIONS.findIndex((v) => v.id === id) > index ? 1 : -1
+        choose(id)
+      }}
+      className={`vi-in ${className}`}
+    />
+  )
   const counter = (
     <span className="font-display text-[12px] font-medium tabular-nums tracking-[0.2em] text-ink/45">
       <span className="text-gold">{String(index + 1).padStart(2, '0')}</span> / {String(VISIONS.length).padStart(2, '0')}
@@ -249,35 +260,20 @@ export default function Vision() {
 
   const rule = <span className="block h-px w-14 bg-gold/70" />
 
-  // One paragraph per swipeable page, with dots underneath.
-  const slides = (textClass) => (
-    <>
-      <div
-        ref={pager}
-        data-pager
-        onScroll={(e) => setPage(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
-        className="vi-in vi-swap flex min-h-0 flex-1 snap-x snap-mandatory items-center overflow-x-auto [scrollbar-width:none]"
-        aria-label={`${active.heading}, swipe for more`}
-      >
-        {active.paragraphs.map((p, i) => (
-          <p key={i} className={`w-full shrink-0 snap-start pr-1 ${textClass} ${i === 0 ? 'text-ink/95' : 'text-muted'}`}>
-            <Brand text={p} />
-          </p>
+  // On phones and tablets, all of the person's words together below the portrait, sized to the
+  // screen's height so they fit on it. On the smallest screens, where they cannot, they scroll
+  // up and down; a sideways swipe over them still goes to the other person (`touch-pan-y`).
+  const allWords = (textClass, lead) => (
+    <div ref={words} className="vi-in scroll-thin min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain">
+      <div className="flex min-h-full flex-col justify-center py-1">
+        {rule}
+        {stack((v, swap) => (
+          <div className={`${swap} mt-[clamp(0.6rem,1.8vh,1.25rem)] ${textClass}`}>
+            <Paragraphs vision={v} lead={lead} />
+          </div>
         ))}
       </div>
-      <div className="vi-in flex shrink-0 items-center justify-center gap-2 pt-2">
-        {active.paragraphs.map((_, i) => (
-          <button
-            key={i}
-            type="button"
-            aria-label={`Page ${i + 1} of ${active.paragraphs.length}`}
-            aria-current={page === i}
-            onClick={() => pager.current?.scrollTo({ left: i * pager.current.clientWidth, behavior: 'smooth' })}
-            className={`h-1 rounded-full transition-all duration-300 ${page === i ? 'w-5 bg-ink/70' : 'w-1 bg-ink/25'}`}
-          />
-        ))}
-      </div>
-    </>
+    </div>
   )
 
   let layout
@@ -324,8 +320,8 @@ export default function Vision() {
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
           {stack((v, swap) => <h1 className={`${swap} font-display text-[16px] font-semibold leading-tight`}>{v.heading}</h1>, 'vi-in shrink-0')}
-          {slides('text-[12px] leading-[1.5]')}
-          {stack((v, swap) => <Signature vision={v} className={swap} />, 'vi-in shrink-0')}
+          <div className="mt-1.5 flex min-h-0 flex-1 flex-col">{allWords('text-[12px] leading-[1.5]', 'text-[1.06em]')}</div>
+          {stack((v, swap) => <Signature vision={v} className={swap} />, 'vi-in mt-1.5 shrink-0')}
         </div>
       </div>
     )
@@ -334,9 +330,9 @@ export default function Vision() {
     layout = (
       <div
         {...surface}
-        className="absolute inset-x-0 bottom-[var(--nav-h)] top-0 flex touch-pan-y select-none flex-col px-5 pb-4 pt-[calc(max(0.5rem,env(safe-area-inset-top))+3.75rem)] phablet:px-8 md:px-14 md:pt-16"
+        className="absolute inset-x-0 bottom-[var(--nav-h)] top-0 flex touch-pan-y select-none flex-col px-5 pb-3 pt-[calc(max(0.5rem,env(safe-area-inset-top))+3.75rem)] phablet:px-8 md:px-14 md:pt-16"
       >
-        <div className="mt-[clamp(0.75rem,2.5vh,1.5rem)] flex shrink-0 items-center gap-4 md:gap-7">
+        <div className="mt-[clamp(0.25rem,1.5vh,1.5rem)] flex shrink-0 items-center gap-4 md:gap-7">
           <div className="flex shrink-0 flex-col items-center gap-1 md:gap-2">
             <div className="vi-in">{portraits('w-[76px] xs:w-[88px] xs:[@media(min-height:780px)]:w-[108px] md:w-[clamp(170px,20vh,240px)]!')}</div>
             {dots()}
@@ -354,19 +350,10 @@ export default function Vision() {
             )}
           </div>
         </div>
-        <div className="mt-[clamp(0.75rem,2.5vh,1.5rem)] flex min-h-0 flex-1 flex-col">
-          {paged ? (
-            slides('text-[clamp(14px,2.05vh,19px)] leading-[1.65] compact:leading-[1.55]')
-          ) : (
-            <div className="vi-in flex min-h-0 flex-1 flex-col justify-center text-[17px] leading-[1.75]">
-              {rule}
-              {stack((v, swap) => (
-                <div className={`${swap} mt-5`}>
-                  <Paragraphs vision={v} lead="text-[1.22em] leading-[1.6]" />
-                </div>
-              ))}
-            </div>
-          )}
+        <div className="mt-[clamp(0.5rem,2vh,1.5rem)] flex min-h-0 flex-1 flex-col">
+          {isRoomy
+            ? allWords('text-[17px] leading-[1.75]', 'text-[1.22em] leading-[1.6]')
+            : allWords('text-[clamp(12px,1.55vh,15.5px)] leading-[1.55]', 'text-[1.06em] leading-[1.45]')}
         </div>
       </div>
     )
