@@ -1,14 +1,16 @@
 // The words of the architect and the interior designers, as supplied by the client (December 2026).
-// `photo` is the portrait: set it to the picture's path (for example '/media/vision/architect.webp').
-// Until then the page shows a placeholder in its place, and the photo fades in over it once added.
+// `photo` is the portrait, always shown whole inside a frame of the same size for everyone.
+// Without a photo the page shows a placeholder. A `cutout` photo has a clear background, and
+// stands at the foot of the frame on a warm glow.
+// `logo` is the practice's round seal, shown beside the person's name.
 export const VISIONS = [
   {
     id: 'architect',
-    tab: 'Architect',
     heading: 'The Architect’s Vision',
     name: 'Ar. Reza Kabul',
     role: 'Architect',
-    photo: null,
+    photo: '/media/vision/reza-kabul.webp',
+    cutout: true,
     paragraphs: [
       'Our vision for this prestigious development in Bombay Central is to create an iconic expression of ultra-luxury, where architecture becomes a statement of exclusivity, wealth and timeless sophistication. Drawing inspiration from contemporary design and the grandeur of Neo-Art Deco, TUGHRA ROYALE is conceived to reflect an extraordinary standard of living.',
       'Sculptural curves, bold vertical forms and an opulent palette of bronze, copper, glass and rich textures come together to create a striking architectural identity. Every element, from the dramatic façade to the grand arrival experience and illuminated crown, is carefully crafted to evoke a sense of scale, prestige and understated extravagance.',
@@ -17,11 +19,11 @@ export const VISIONS = [
   },
   {
     id: 'interior',
-    tab: 'Interior Design',
     heading: 'The Interior Designers’ Vision',
     name: 'Ar. Miehtal Furia',
     role: 'Interior Designer',
-    photo: null,
+    photo: '/media/vision/miehtal-furia.webp',
+    logo: { src: '/media/vision/mika-design-inc.webp', alt: 'Mika Design Inc.' },
     paragraphs: [
       'We are delighted to be associated with TUGHRA ROYALE, a project that reflects a thoughtful approach to creating a boutique residential address. A development where expression of luxury living, a commitment to exceptional quality and a clear vision for refined living come together.',
       'As interior designers, our endeavour is to build on this vision by creating spaces that are elegant, comfortable and personal. We believe that every material, detail and design element should have a purpose, that are both beautiful and practical.',
