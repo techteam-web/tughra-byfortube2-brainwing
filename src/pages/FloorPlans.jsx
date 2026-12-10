@@ -112,12 +112,6 @@ export default function FloorPlans() {
     </div>
   )
 
-  const rows = [
-    { name: 'Carpet area', area: home.carpetArea },
-    ...home.rooms,
-    { name: 'Balcony', area: home.balcony },
-  ]
-
   // Plain text above the layout card: the same for every residential floor (12.9 ft).
   const floorHeight = (
     <p className="px-6 font-display text-[18px] text-[var(--fp-ink)] max-lg:px-4 max-lg:text-[16px] land:text-[14px]">
@@ -126,40 +120,31 @@ export default function FloorPlans() {
     </p>
   )
 
+  // Only the RERA carpet area is shown.
   const layoutCard = (
-    <div className="rounded-xl bg-[var(--fp-panel)] px-6 py-5 compact:py-3 [@media(max-height:650px)]:py-2">
+    <div className="rounded-xl bg-[var(--fp-panel)] px-6 py-5 compact:py-4 [@media(max-height:650px)]:py-3">
       <div className="flex items-center justify-between gap-3">
         <h2 className="whitespace-nowrap font-display text-[20px] font-medium text-[var(--fp-ink)] 2xl:text-[22px]">{home.label} layout</h2>
         {unitToggle}
       </div>
-      <dl className="mt-3 divide-y divide-[var(--fp-ink)]/10 text-[14px] [@media(max-height:650px)]:mt-1.5 [@media(max-height:650px)]:text-[13px]">
-        {rows.map((row) => (
-          <div key={row.name} className="flex items-baseline justify-between gap-3 py-2.5 [@media(max-height:850px)]:py-1.5 [@media(max-height:650px)]:py-0.5">
-            <dt className="text-[var(--fp-ink)]">{row.name}</dt>
-            <dd className={`shrink-0 ${row.area == null ? 'text-[var(--fp-ink-soft)]' : 'font-semibold text-[var(--fp-ink)]'}`}>{formatArea(row.area, unit)}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="mt-4 border-t border-[var(--fp-ink)]/10 pt-4 compact:mt-3 compact:pt-3">
+        <p className="text-[12px] uppercase tracking-[0.2em] text-[var(--fp-accent)]">RERA Carpet Area</p>
+        <p className="mt-1 font-display text-[32px] font-semibold leading-tight text-[var(--fp-ink)] compact:text-[28px]">{formatArea(home.carpetArea, unit)}</p>
+      </div>
     </div>
   )
 
-  // Phone and tablet version: rooms in columns so every row fits without scrolling.
+  // Phone and tablet version.
   const compactLayoutCard = (
     <div className="rounded-xl bg-[var(--fp-panel)] px-4 py-3 xs:py-4 land:py-2">
       <div className="flex items-center justify-between gap-3">
         <h2 className="whitespace-nowrap font-display text-[18px] font-medium text-[var(--fp-ink)] land:text-[16px]">{home.label} layout</h2>
         {unitToggle}
       </div>
-      <dl className="mt-2 grid grid-cols-2 gap-x-4 md:grid-cols-5 land:mt-1 land:grid-cols-5">
-        {rows.map((row) => (
-          <div key={row.name} className="border-t border-[var(--fp-ink)]/10 py-1.5 xs:py-2.5 md:py-2 land:py-1">
-            <dt className="truncate text-[12px] text-[var(--fp-ink-soft)]">{row.name}</dt>
-            <dd className={`text-[13px] xs:text-[14px] ${row.area == null ? 'text-[var(--fp-ink-soft)]' : 'font-semibold text-[var(--fp-ink)]'}`}>
-              {formatArea(row.area, unit)}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <div className="mt-2 border-t border-[var(--fp-ink)]/10 pt-2.5 xs:mt-3 xs:pt-3 land:mt-1 land:flex land:items-baseline land:justify-between land:pt-1.5">
+        <p className="text-[12px] uppercase tracking-[0.2em] text-[var(--fp-accent)]">RERA Carpet Area</p>
+        <p className="mt-0.5 font-display text-[26px] font-semibold leading-tight text-[var(--fp-ink)] land:mt-0 land:text-[20px]">{formatArea(home.carpetArea, unit)}</p>
+      </div>
     </div>
   )
 
@@ -394,7 +379,7 @@ function PlansView({ home, level, unit, isDesktop, onHome, onClose, unitToggle }
   const summary = (
     <div className="rounded-lg border border-[var(--fp-accent)]/25 bg-[var(--fp-bg)]/92 px-4 py-3 backdrop-blur">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[12px] uppercase tracking-[0.22em] text-[var(--fp-accent)]">Carpet area</span>
+        <span className="whitespace-nowrap text-[11px] uppercase tracking-[0.14em] text-[var(--fp-accent)]">RERA Carpet Area</span>
         {unitToggle}
       </div>
       <p className="pv-area mt-1 font-display text-[22px] font-medium">{formatArea(home.carpetArea, unit)}</p>

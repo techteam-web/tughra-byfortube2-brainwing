@@ -1,5 +1,4 @@
-// Areas are in sq.ft. `null` means the figure has not been supplied yet;
-// the UI shows a dash for it. 4 BHK numbers are from the UI integration notes.
+// `carpetArea` is the RERA carpet area in sq.ft, the only area the site shows.
 export const RESIDENCES = [
   {
     id: '4bhk',
@@ -7,16 +6,7 @@ export const RESIDENCES = [
     title: '4 BHK Home',
     typeName: 'Residence Type A',
     tag: 'Sky Deck',
-    carpetArea: 4200,
-    balcony: 283,
-    rooms: [
-      { name: 'Living Room', area: 1101 },
-      { name: 'Master Bedroom 4', area: 365 },
-      { name: 'Dining Room', area: 270 },
-      { name: 'Master Bedroom 1', area: 266 },
-      { name: 'Media Room', area: 190 },
-      { name: 'Island Kitchen', area: 180 },
-    ],
+    carpetArea: 3914,
     plan2d: '/media/plans/4bhk.webp',
   },
   {
@@ -25,18 +15,7 @@ export const RESIDENCES = [
     title: '5 BHK Home',
     typeName: 'Residence Type B',
     tag: 'Dual Corner',
-    carpetArea: 4200,
-    balcony: null,
-    rooms: [
-      { name: 'Drawing Room', area: null },
-      { name: 'Dining', area: null },
-      { name: 'Kitchen', area: null },
-      { name: 'Bedroom 01', area: null },
-      { name: 'Bedroom 02', area: null },
-      { name: 'Bedroom 03', area: null },
-      { name: 'Bedroom 04', area: null },
-      { name: 'Bedroom 05', area: null },
-    ],
+    carpetArea: 3914,
     plan2d: '/media/plans/5bhk.webp',
   },
 ]
