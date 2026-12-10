@@ -21,7 +21,7 @@ export const PAGE_TITLES = {
 }
 
 export const PROJECT_STATS = [
-  { value: '28', label: 'Floors' },
+  { value: '27', label: 'Floors' },
   { value: '114.50 m', label: 'Sky Terrace', gold: true },
   { value: '4 & 5 BHK', label: 'Residences' },
 ]
