@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
-import { ArrowLeft, FileImage, Minus, Plus } from 'lucide-react'
+import { ArrowLeft, FileImage, Info, Minus, Plus } from 'lucide-react'
 import { DEFAULT_LEVEL, LEVEL_KIND_LABEL, LEVEL_NOTES, LEVEL_PLANS, RESIDENCES, SQFT_TO_SQM, TOWER_LEVELS } from '../data/residences'
 import { prefersReducedMotion, useIsDesktop, useIsRoomy } from '../lib/hooks'
 import { Segmented } from '../components/ui'
@@ -20,6 +20,28 @@ const RESIDENCE_COUNT = TOWER_LEVELS.filter((l) => l.kind === 'residence').lengt
 const isResidence = (l) => l?.kind === 'residence'
 // Residence floors and shared levels with a supplied plan can be opened.
 const canOpen = (l) => isResidence(l) || Boolean(LEVEL_PLANS[l?.id])
+
+const NO_HOMES = 'No residences on this level.'
+/** A shared level's note, with "No residences on this level." picked out as a gold badge. */
+function LevelNote({ level, small = false, className = '' }) {
+  const note = LEVEL_NOTES[level.kind] ?? ''
+  const lead = note.replace(NO_HOMES, '').trim()
+  return (
+    <div className={`flex flex-col items-start gap-2 ${className}`}>
+      {lead && <p className={`leading-snug text-[var(--fp-ink-soft)] ${small ? 'text-[13px]' : 'text-[15px]'}`}>{lead}</p>}
+      {note.includes(NO_HOMES) && (
+        <span
+          className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--fp-accent)]/50 bg-[var(--fp-accent)]/10 font-semibold text-[var(--fp-accent)] ${
+            small ? 'px-2.5 py-1 text-[12px]' : 'px-3 py-1.5 text-[13px]'
+          }`}
+        >
+          <Info size={small ? 13 : 14} strokeWidth={2.2} />
+          {NO_HOMES}
+        </span>
+      )}
+    </div>
+  )
+}
 const SECTIONS = [
   { value: 'tower', label: 'Tower' },
   { value: 'details', label: 'Layout' },
@@ -165,16 +187,21 @@ export default function FloorPlans() {
           {shown.num}
         </span>
       </span>
-      <p className={`max-w-[15rem] text-[15px] leading-snug text-[var(--fp-ink-soft)] ${big ? 'mt-6' : 'mt-2'}`}>
-        {isResidence(shown) ? 'Click on floors to explore plans.' : LEVEL_NOTES[shown.kind]}
-      </p>
-      <button
-        type="button"
-        onClick={() => openPlans(canOpen(shown) ? shown.id : level.id)}
-        className="pointer-events-auto mt-5 whitespace-nowrap rounded-full bg-[var(--fp-button)] px-6 py-3 text-[15px] font-semibold text-[var(--fp-button-ink)] transition hover:opacity-90"
-      >
-        Open plans
-      </button>
+      {isResidence(shown) ? (
+        <p className={`max-w-[15rem] text-[15px] leading-snug text-[var(--fp-ink-soft)] ${big ? 'mt-6' : 'mt-2'}`}>Click on floors to explore plans.</p>
+      ) : (
+        <LevelNote level={shown} className={`max-w-[15rem] ${big ? 'mt-6' : 'mt-2'}`} />
+      )}
+      {/* Only levels with a plan can be opened. */}
+      {canOpen(shown) && (
+        <button
+          type="button"
+          onClick={() => openPlans(shown.id)}
+          className="pointer-events-auto mt-5 whitespace-nowrap rounded-full bg-[var(--fp-button)] px-6 py-3 text-[15px] font-semibold text-[var(--fp-button-ink)] transition hover:opacity-90"
+        >
+          Open plans
+        </button>
+      )}
     </div>
   )
 
@@ -272,13 +299,17 @@ export default function FloorPlans() {
                   <span className="text-[14px] text-[var(--fp-ink-soft)]">{isResidence(shown) ? 'Floor' : LEVEL_KIND_LABEL[shown.kind]}</span>
                   <span className="block font-display text-[44px] font-medium leading-[0.9] text-[var(--fp-accent)] xs:text-[56px] compact:text-[40px]">{shown.num}</span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => openPlans(level.id)}
-                  className="rounded-full bg-[var(--fp-button)] px-6 py-3 text-[15px] font-semibold text-[var(--fp-button-ink)] compact:py-2.5 compact:text-[14px]"
-                >
-                  Open plans
-                </button>
+                {canOpen(shown) ? (
+                  <button
+                    type="button"
+                    onClick={() => openPlans(shown.id)}
+                    className="rounded-full bg-[var(--fp-button)] px-6 py-3 text-[15px] font-semibold text-[var(--fp-button-ink)] compact:py-2.5 compact:text-[14px]"
+                  >
+                    Open plans
+                  </button>
+                ) : (
+                  <LevelNote level={shown} small className="items-end land:items-start" />
+                )}
                 <p className="hidden text-[13px] leading-snug text-[var(--fp-ink-soft)] land:block">Tap on floors to explore plans.</p>
               </div>
             </section>
