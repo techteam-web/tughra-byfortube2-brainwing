@@ -211,7 +211,8 @@ export default function TowerPicker({ levels, selectedId, hoveredId, onHover, on
     const styleFor = levels.map((lv) => {
       const pickable = isPickable(lv)
       if (pickable && lv.id === selectedId) return [colors.accent, 0.6, true]
-      if (lv.id === hoveredId) return pickable ? [colors.accent, 0.45, true] : [colors.shade, 0.18, false]
+      // Every floor lights up gold under the cursor, also the ones without a plan (they just can't be opened).
+      if (lv.id === hoveredId) return [colors.accent, 0.45, true]
       return pickable ? [colors.shade, 0.2, true] : null
     })
     for (let p = 0; p < mask.length; p++) {
