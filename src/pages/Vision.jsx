@@ -3,21 +3,28 @@ import { useSearchParams } from 'react-router-dom'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { VISIONS } from '../data/vision'
+import { TUGHRA_LOGO } from '../data/logoPaths'
 import { prefersReducedMotion, useIsDesktop, useIsLandscapePhone, useIsRoomy } from '../lib/hooks'
 import { MobileHeader } from '../components/MobileNav'
 
-const BRAND = 'TUGHRA ROYALE'
-
-/** Text with the project's name picked out in gold. */
+/** Text with the project's name (TUGHRA, or TUGHRA ROYALE) picked out in gold. */
 function Brand({ text }) {
-  const parts = text.split(BRAND)
-  return parts.map((part, i) => (
-    <Fragment key={i}>
-      {part}
-      {i < parts.length - 1 && <span className="font-semibold tracking-[0.04em] text-gold-soft">{BRAND}</span>}
-    </Fragment>
-  ))
+  return text.split(/(TUGHRA(?: ROYALE)?)/).map((part, i) =>
+    i % 2 ? (
+      <span key={i} className="font-semibold tracking-[0.04em] text-gold-soft">
+        {part}
+      </span>
+    ) : (
+      <Fragment key={i}>{part}</Fragment>
+    ),
+  )
 }
+
+/**
+ * How much to shrink the words on large screens so that a longer piece still fits beside the
+ * portrait: nothing for the usual length, down to 82% for the longest.
+ */
+const fit = (vision) => Math.min(1, Math.max(0.82, 960 / vision.paragraphs.join(' ').length))
 
 const initials = (name) =>
   name
@@ -44,21 +51,48 @@ const BOX = 4 / 5
 /**
  * One portrait, shown whole inside the frame. A cut-out stands at the foot of the frame on its
  * warm glow; any other photo is fitted inside, with a soft blurred copy of it filling the rest of
- * the frame. Until the photo has loaded there is a soft shimmering placeholder (the gold seal and
- * the person's initials).
+ * the frame. An `emblem` shows the Tughra Royale logo: the gold seal over the name. A `card`
+ * shows the person's name, written large, with their practice under it.
+ * Without a photo,
+ * or until it has loaded (with a soft shimmer), there is the gold seal, faint, over the person's
+ * initials.
  */
 function Portrait({ vision, shown }) {
   const [loaded, setLoaded] = useState(false)
-  const { photo, cutout } = vision
+  const { photo, cutout, emblem, card } = vision
+  const waiting = photo && !loaded
   return (
     <div
       aria-hidden={!shown}
-      className={`${loaded ? '' : 'ph-sweep'} absolute inset-0 overflow-hidden rounded-[4px] transition-opacity duration-700 ease-[var(--ease-silk)] motion-reduce:transition-none ${shown ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+      className={`${waiting ? 'ph-sweep' : ''} absolute inset-0 overflow-hidden rounded-[4px] transition-opacity duration-700 ease-[var(--ease-silk)] motion-reduce:transition-none ${shown ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
     >
-      <div className={`absolute inset-0 flex flex-col items-center justify-center gap-[6%] transition-opacity duration-700 ${loaded ? 'opacity-0' : 'opacity-100'}`}>
-        <img src="/media/tughra-mark-gold.svg" alt="" className="w-[34%] opacity-30" />
-        <span className="font-display text-[clamp(16px,3.4vh,36px)] font-medium tracking-[0.2em] text-gold/60">{initials(vision.name)}</span>
-      </div>
+      {emblem ? (
+        <div className="@container absolute inset-0 flex flex-col items-center justify-center gap-[5%]">
+          <svg viewBox={TUGHRA_LOGO.viewBox} role="img" aria-label="Tughra Royale" className="w-[58%] drop-shadow-[0_8px_30px_rgb(212_168_90/0.3)]">
+            <path d={TUGHRA_LOGO.mark} fill="#d4a85a" fillRule="evenodd" />
+            <path d={TUGHRA_LOGO.word} fill="#f5f0e8" fillRule="evenodd" />
+          </svg>
+          {/* Sized to the frame; left out where the frame is too small to read it. */}
+          <span className="text-[2.6cqw] font-semibold uppercase tracking-[0.32em] text-gold/80 @max-[10rem]:hidden">Mumbai Central</span>
+        </div>
+      ) : card ? (
+        <div className="@container absolute inset-0 flex flex-col items-center justify-center text-center">
+          <p className="font-display text-[14cqw] font-medium leading-[1.05] tracking-[-0.01em] text-ink">
+            {vision.name.split(' ').map((word) => (
+              <span key={word} className="block">
+                {word}
+              </span>
+            ))}
+          </p>
+          <span className="mt-[7%] block h-px w-[16%] bg-gold/70" />
+          <p className="mt-[6%] text-[3cqw] font-semibold uppercase tracking-[0.32em] text-gold/85 @max-[10rem]:hidden">{vision.firm}</p>
+        </div>
+      ) : (
+        <div className={`absolute inset-0 flex flex-col items-center justify-center gap-[6%] transition-opacity duration-700 ${photo && loaded ? 'opacity-0' : 'opacity-100'}`}>
+          <img src="/media/tughra-mark-gold.svg" alt="" className="w-[34%] opacity-30" />
+          <span className="font-display text-[clamp(16px,3.4vh,36px)] font-medium tracking-[0.2em] text-gold/60">{initials(vision.name)}</span>
+        </div>
+      )}
       {photo && !cutout && (
         <img src={photo} alt="" aria-hidden="true" draggable={false} className={`absolute inset-0 h-full w-full scale-110 object-cover blur-xl transition-opacity duration-700 ${loaded ? 'opacity-50' : 'opacity-0'}`} />
       )}
@@ -93,10 +127,10 @@ function Portraits({ active, className = '' }) {
   )
 }
 
-/** One dot per person, the current one drawn long. Each dot shows that person's words. */
+/** One dot per piece, the current one drawn long. Each dot shows that piece. */
 function Dots({ active, onChoose, className = '' }) {
   return (
-    <div className={`flex items-center justify-center gap-1 ${className}`}>
+    <div data-dots className={`flex items-center justify-center gap-1 ${className}`}>
       {VISIONS.map((v) => {
         const on = v.id === active.id
         return (
@@ -110,15 +144,27 @@ function Dots({ active, onChoose, className = '' }) {
 }
 
 /**
- * Name and role, led by the practice's round seal when there is one, or else a short gold rule.
- * `firm` adds the practice's name after the role.
+ * Name and role, led by a round seal: the practice's logo, or its initials in gold, or (for the
+ * story of the name) the gold Tughra. With none of those, a short gold rule. `firm` adds the
+ * practice's name after the role.
  */
 function Signature({ vision, className = '', firm = false }) {
-  const { logo } = vision
+  const { logo, emblem } = vision
+  const practice = vision.firm ?? logo?.alt
+  const seal = `shrink-0 rounded-full ring-1 ring-gold/50 ring-offset-2 ring-offset-bg ${firm ? 'size-11' : 'size-9'}`
+  const plain = `${seal} flex items-center justify-center bg-gradient-to-b from-[#3a2c1f] to-[#1d1611]`
   return (
     <div className={`flex items-center gap-3 ${className}`}>
       {logo ? (
-        <img src={logo.src} alt={logo.alt} className={`shrink-0 rounded-full ring-1 ring-gold/50 ring-offset-2 ring-offset-bg ${firm ? 'size-11' : 'size-9'}`} />
+        <img src={logo.src} alt={logo.alt} className={seal} />
+      ) : emblem ? (
+        <span className={plain}>
+          <img src="/media/tughra-mark-gold.svg" alt="" className="w-[72%]" />
+        </span>
+      ) : practice ? (
+        <span aria-hidden="true" className={`${plain} font-display font-semibold tracking-[0.04em] text-gold ${firm ? 'text-[14px]' : 'text-[12px]'}`}>
+          {practice.split(' ')[0]}
+        </span>
       ) : (
         <span className="h-px w-8 shrink-0 bg-gold/70" />
       )}
@@ -126,7 +172,7 @@ function Signature({ vision, className = '', firm = false }) {
         <p className="font-display text-[15px] font-semibold leading-tight text-ink compact:text-[14px]">{vision.name}</p>
         <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.2em] text-gold">
           {vision.role}
-          {firm && logo && <span className="text-ink/50"> · {logo.alt}</span>}
+          {firm && practice && <span className="text-ink/50"> · {practice}</span>}
         </p>
       </div>
     </div>
@@ -161,7 +207,7 @@ export default function Vision() {
     setParams(next, { replace: true })
   }
   const index = VISIONS.indexOf(active)
-  // Which way the last switch went: forward (1) or back (-1). On phones the new person's words
+  // Which way the last switch went: forward (1) or back (-1). On phones the new piece's words
   // slide in from that side, like turning a page.
   const direction = useRef(1)
   const step = (dir) => {
@@ -169,7 +215,7 @@ export default function Vision() {
     choose(VISIONS[(index + dir + VISIONS.length) % VISIONS.length].id)
   }
 
-  // A tap or click anywhere on the page goes on to the next person; a swipe goes forward (to the
+  // A tap or click anywhere on the page goes on to the next piece; a swipe goes forward (to the
   // left) or back (to the right). Buttons and links keep their own clicks.
   const gesture = useRef(null)
   const surface = {
@@ -191,8 +237,10 @@ export default function Vision() {
   // The arrow keys step through them too.
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'ArrowRight') step(1)
-      else if (e.key === 'ArrowLeft') step(-1)
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+      // A dot clicked earlier keeps the focus, and its ring would stay on the old dot.
+      if (document.activeElement?.closest('[data-dots]')) document.activeElement.blur()
+      step(e.key === 'ArrowRight' ? 1 : -1)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -206,9 +254,8 @@ export default function Vision() {
     { scope: root },
   )
 
-  // Switching between the architect and the interior designers: the new words rise in (on
-  // phones and tablets, slide in from the side they were swiped from), while the portraits
-  // crossfade.
+  // Switching to another piece: the new words rise in (on phones and tablets, slide in from the
+  // side they were swiped from), while the portraits crossfade.
   const first = useRef(true)
   useEffect(() => {
     if (first.current) {
@@ -225,8 +272,8 @@ export default function Vision() {
     direction.current = 1
   }, [active.id])
 
-  // Both people's words are laid out in the same place, only the chosen one showing, so the
-  // block is always as tall as the longer one and the page holds still when switching.
+  // All the pieces are laid out in the same place, only the chosen one showing, so the block is
+  // always as tall as the longest one and the page holds still when switching.
   // `render(vision, swap)` draws one; `swap` marks the parts that rise in when it is chosen.
   const stack = (render, className = '') => (
     <div className={`grid ${className}`}>
@@ -260,25 +307,24 @@ export default function Vision() {
 
   const rule = <span className="block h-px w-14 bg-gold/70" />
 
-  // On phones and tablets, all of the person's words together below the portrait, sized to the
-  // screen's height so they fit on it. On the smallest screens, where they cannot, they scroll
-  // up and down; a sideways swipe over them still goes to the other person (`touch-pan-y`).
+  // On phones and tablets, all of the words together below the portrait, sized to the screen's
+  // height so they fit on it. Where they cannot (the longer pieces, and the smallest screens)
+  // they scroll up and down; a sideways swipe over them still goes to the next piece
+  // (`touch-pan-y`). The space is a fixed height, so only the chosen piece is laid out in it.
   const allWords = (textClass, lead) => (
     <div ref={words} className="vi-in scroll-thin min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain">
       <div className="flex min-h-full flex-col justify-center py-1">
         {rule}
-        {stack((v, swap) => (
-          <div className={`${swap} mt-[clamp(0.6rem,1.8vh,1.25rem)] ${textClass}`}>
-            <Paragraphs vision={v} lead={lead} />
-          </div>
-        ))}
+        <div key={active.id} className={`vi-swap mt-[clamp(0.6rem,1.8vh,1.25rem)] ${textClass}`}>
+          <Paragraphs vision={active} lead={lead} />
+        </div>
       </div>
     </div>
   )
 
   let layout
   if (isDesktop) {
-    // Portrait on the left, words on the right, centred together as one composition. Both
+    // Portrait on the left, words on the right, centred together as one composition. All the
     // portraits share one frame, so nothing moves when switching. Type scales with the
     // screen's height so it all fits.
     layout = (
@@ -298,7 +344,10 @@ export default function Vision() {
               (v, swap) => (
                 <>
                   <h1 className={`${swap} mt-[clamp(0.9rem,2.6vh,1.6rem)] font-display text-[clamp(26px,4.8vh,46px)] font-semibold leading-[1.08] tracking-[-0.01em]`}>{v.heading}</h1>
-                  <div className={`${swap} mt-[clamp(1rem,3vh,2rem)] text-[clamp(13px,1.85vh,16.5px)] leading-[1.75] [@media(max-height:650px)]:leading-[1.5]`}>
+                  <div
+                    style={{ '--fit': fit(v) }}
+                    className={`${swap} mt-[clamp(1rem,3vh,2rem)] text-[length:max(12.5px,calc(clamp(13px,1.85vh,16.5px)*var(--fit)))] leading-[1.75] [@media(max-height:650px)]:leading-[1.5]`}
+                  >
                     <Paragraphs vision={v} lead="text-[1.25em] leading-[1.55] [@media(max-height:650px)]:text-[1.1em] [@media(max-height:650px)]:leading-[1.45]" />
                   </div>
                   <Signature vision={v} firm className={`${swap} mt-[clamp(1rem,3vh,2rem)] border-t border-white/10 pt-[clamp(0.75rem,2.2vh,1.4rem)]`} />

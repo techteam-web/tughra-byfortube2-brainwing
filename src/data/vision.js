@@ -1,9 +1,38 @@
-// The words of the architect and the interior designers, as supplied by the client (December 2026).
+// The Vision page, in order: the story behind the name, then the words of the structural
+// designer, the architect and the interior designer, as supplied by the client (December 2026).
 // `photo` is the portrait, always shown whole inside a frame of the same size for everyone.
-// Without a photo the page shows a placeholder. A `cutout` photo has a clear background, and
-// stands at the foot of the frame on a warm glow.
-// `logo` is the practice's round seal, shown beside the person's name.
+// Without a photo the page shows the gold seal and the person's initials; with `emblem`, the
+// Tughra Royale logo; with `card`, the person's name written large. A `cutout` photo has a clear background, and stands at the foot of the frame
+// on a warm glow. `firm` is the person's practice and `logo` its round seal, shown by the name.
 export const VISIONS = [
+  {
+    id: 'tughra',
+    heading: 'The Signature of Your Kingdom',
+    name: 'TUGHRA ROYALE',
+    role: 'Your Home. Your Kingdom.',
+    emblem: true,
+    paragraphs: [
+      'In Ottoman history, a Tughra was the Emperor’s Seal — the imperial signature of a Monarch.',
+      'Inspired by this symbolism, we believe a home is perhaps the most personal decree a person can ever create. A home is never merely concrete, stone and structure; it bears the mark of those who reign within it — their vision, their legacy and the freedom to rule their world as they choose.',
+      'A home is more than an address or a display of wealth. It is your own proclamation of how you live, what you cherish and the realm you build. Here, royalty lies not in grandeur alone, but in the privilege of a world that answers only to you.',
+      'At TUGHRA, we translate this philosophy into an experience of exceptional luxury, privacy and quiet grandeur. A place where the sea, the breeze, the expansiveness and the architecture come together to create a world that belongs entirely to you.',
+    ],
+  },
+  {
+    id: 'structure',
+    heading: 'Strength You Will Never See',
+    name: 'Zainuddin Tole',
+    role: 'Structural Designer',
+    firm: 'ZZ Consultants',
+    card: true,
+    paragraphs: [
+      'When I first saw the plans for TUGHRA ROYALE, I had one goal: give it a commanding height, and keep the structure out of the way of the homes inside.',
+      'Most towers solve height by adding columns and beams wherever they’re needed. Here we did the opposite. The tower stands on a high-rise RCC shear-wall system, and we placed the columns almost entirely along the edges of the building. Inside your home, no column cuts into a room and no beam hangs low over a living space. You get open floors, clear views and furniture that goes where you want it.',
+      'To make that possible, we used high-strength concrete with ductile steel. It keeps the columns slim and gives you more carpet area, and it lets the building flex safely in an earthquake instead of resisting it rigidly. Every part of the frame is designed to the relevant IS codes for gravity, wind and seismic loads.',
+      'Below ground, TUGHRA ROYALE rests on rock-socketed pile foundations, anchored into the rock beneath the city and finalised with our geotechnical consultant. Refuge floors and podium levels are built into the frame itself, so safety and function are part of the structure from the start.',
+      'My work is done well if you never think about it. You should notice the space, the light and the sea, and simply trust that what holds it all up will last.',
+    ],
+  },
   {
     id: 'architect',
     heading: 'The Architect’s Vision',
@@ -23,6 +52,7 @@ export const VISIONS = [
     name: 'Ar. Miehtal Furia',
     role: 'Interior Designer',
     photo: '/media/vision/miehtal-furia.webp',
+    firm: 'Mika Design Inc.',
     logo: { src: '/media/vision/mika-design-inc.webp', alt: 'Mika Design Inc.' },
     paragraphs: [
       'We are delighted to be associated with TUGHRA ROYALE, a project that reflects a thoughtful approach to creating a boutique residential address. A development where expression of luxury living, a commitment to exceptional quality and a clear vision for refined living come together.',
