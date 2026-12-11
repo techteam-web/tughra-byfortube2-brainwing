@@ -64,11 +64,11 @@ export const LEVEL_KIND_LABEL = {
 }
 
 export const LEVEL_NOTES = {
-  lobby: 'The entrance lobby. No residences on this level.',
-  retail: 'The retail level, at the street. No residences on this level.',
-  podium: 'A podium level. No residences on this level.',
+  lobby: 'The entrance lobby.',
+  retail: 'The retail level, at the street.',
+  podium: 'A podium level.',
   office: 'No residences on this level.',
-  amenity: 'Amenities for residents. No residences on this level.',
+  amenity: 'Amenities for residents.',
   terrace: 'The terrace, above the residences.',
 }
 
