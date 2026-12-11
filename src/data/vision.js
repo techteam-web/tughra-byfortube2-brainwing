@@ -12,7 +12,7 @@ export const VISIONS = [
     role: 'Your Home. Your Kingdom.',
     emblem: true,
     paragraphs: [
-      'In Ottoman history, a Tughra was the Emperor’s Seal — the imperial signature of a Monarch.',
+      'In Ottoman history, a Tughra Royale was the Emperor’s Seal — the imperial signature of a Monarch.',
       'Inspired by this symbolism, we believe a home is perhaps the most personal decree a person can ever create. A home is never merely concrete, stone and structure; it bears the mark of those who reign within it — their vision, their legacy and the freedom to rule their world as they choose.',
       'A home is more than an address or a display of wealth. It is your own proclamation of how you live, what you cherish and the realm you build. Here, royalty lies not in grandeur alone, but in the privilege of a world that answers only to you.',
       'At TUGHRA ROYALE, we translate this philosophy into an experience of exceptional luxury, privacy and quiet grandeur. A place where the sea, the breeze, the expansiveness and the architecture come together to create a world that belongs entirely to you.',
