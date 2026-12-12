@@ -17,6 +17,7 @@ const TOWER_COLORS = {
 }[FP_THEME]
 
 const RESIDENCE_COUNT = TOWER_LEVELS.filter((l) => l.kind === 'residence').length
+const LEVEL_COUNT = 27 // as stated by the client; the tower list also has the ground floor and the terrace
 const isResidence = (l) => l?.kind === 'residence'
 // Residence floors and shared levels with a supplied plan can be opened.
 const canOpen = (l) => isResidence(l) || Boolean(LEVEL_PLANS[l?.id])
@@ -222,7 +223,7 @@ export default function FloorPlans() {
     <div>
       <p className="text-[12px] uppercase tracking-[0.24em] text-[var(--fp-accent)]">Elevation</p>
       <p className="mt-1.5 font-display text-[22px] leading-none text-[var(--fp-ink)]">
-        {TOWER_LEVELS.length} levels <span className="text-[var(--fp-ink-soft)]">· {RESIDENCE_COUNT} to explore</span>
+        {LEVEL_COUNT} levels <span className="text-[var(--fp-ink-soft)]">· {RESIDENCE_COUNT} to explore</span>
       </p>
     </div>
   )
