@@ -51,7 +51,7 @@ export const VISIONS = [
     name: 'Zainuddin Tole',
     role: 'Structural Designer',
     firm: 'ZZ Consultants',
-    card: true,
+    photo: '/media/vision/zainuddin-tole.webp',
     paragraphs: [
       'When I first saw the plans for TUGHRA ROYALE, I had one goal: give it a commanding height, and keep the structure out of the way of the homes inside.',
       'Most towers solve height by adding columns and beams wherever they’re needed. Here we did the opposite. The tower stands on a high-rise RCC shear-wall system, and we placed the columns almost entirely along the edges of the building. Inside your home, no column cuts into a room and no beam hangs low over a living space. You get open floors, clear views and furniture that goes where you want it.',
