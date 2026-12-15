@@ -76,14 +76,14 @@ const sceneByNumber = Object.fromEntries(Object.keys(SCENES).map((id) => [Number
 
 // Top to bottom. Scene numbers are the Marzipano export prefixes: [day, evening, night].
 // Heights are in metres above ground (shown in feet). Every floor is 3.9 m high (client, December
-// 2026), so a residential floor stands at its number x 3.9 m. The podium deck and the terrace keep
-// their levels from the building section in "2D Render.dwg". The export's floors 1-17 are the
-// residential floors 11th-27th; the podium view is from the 10th floor amenity deck and the terrace
-// view from the pool terrace.
+// 2026), so a residential floor stands at its number x 3.9 m. The podium deck keeps its level from
+// the building section in "2D Render.dwg", and the client gives the terrace as 114.50 m, shown with
+// both decimals. The export's floors 1-17 are the residential floors 11th-27th; the podium view is
+// from the 10th floor amenity deck and the terrace view from the pool terrace.
 export const FLOOR_HEIGHT_M = 3.9
 const floorLevel = (n) => Math.round(n * FLOOR_HEIGHT_M * 10) / 10
 const FLOOR_ROWS = [
-  ['Terrace', 'TER', 111.3, [18, 19, 38]],
+  ['Terrace', 'TER', 114.5, [18, 19, 38], '114.50 m'],
   ['27th Floor', '27', floorLevel(27), [17, 20, 39]],
   ['26th Floor', '26', floorLevel(26), [16, 21, 40]],
   ['25th Floor', '25', floorLevel(25), [15, 22, 41]],
@@ -104,10 +104,11 @@ const FLOOR_ROWS = [
   ['Podium', 'POD', 36.3, [0, 37, 56]],
 ]
 
-export const PANO_FLOORS = FLOOR_ROWS.map(([label, short, height, [d, e, n]]) => ({
+export const PANO_FLOORS = FLOOR_ROWS.map(([label, short, height, [d, e, n], heightLabel]) => ({
   label,
   short,
   height,
+  heightLabel: heightLabel ?? `${height} m`,
   scenes: { day: sceneByNumber[d], evening: sceneByNumber[e], night: sceneByNumber[n] },
 }))
 

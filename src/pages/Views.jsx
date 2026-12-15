@@ -11,8 +11,6 @@ import { MobileHeader } from '../components/MobileNav'
 const MODE_ICONS = { day: Sun, evening: Sunset, night: Moon }
 const MODE_OPTIONS = LIGHT_MODES.map((m) => ({ value: m.key, label: m.label, Icon: MODE_ICONS[m.key] }))
 const DEFAULT_FLOOR = 1 // 27th Floor, the highest residential floor
-// Heights are shown in metres, to one decimal place.
-const fmtHeight = (h) => `${Number(h.toFixed(1))} m`
 // The floor plans for the floor in view: a residential floor opens its own plans, the podium deck the
 // amenity level's plan. The terrace has no plan, so it opens the tower to pick a floor.
 const planLink = (floor) =>
@@ -126,7 +124,7 @@ export default function Views() {
           <p className="eyebrow compact:hidden">Floor Height</p>
           <div className="mt-1 flex items-center justify-between gap-3 compact:mt-0">
             <p className="font-display text-[20px] font-semibold compact:text-[17px] land:text-[14px]">
-              {floor.label} · <span className="text-gold">{fmtHeight(floor.height)}</span>
+              {floor.label} · <span className="text-gold">{floor.heightLabel}</span>
             </p>
             <Link to={planLink(floor)} className="btn-outline h-8 shrink-0 whitespace-nowrap px-3.5 text-[12px] land:h-7">
               View Plans <ArrowRight size={13} />
@@ -140,12 +138,12 @@ export default function Views() {
             value={PANO_FLOORS.length - 1 - floorIndex}
             onChange={(e) => setFloorAndMode(PANO_FLOORS.length - 1 - Number(e.target.value), mode)}
             aria-label="Floor height"
-            aria-valuetext={`${floor.label}, ${fmtHeight(floor.height)}`}
+            aria-valuetext={`${floor.label}, ${floor.heightLabel}`}
             className="mt-3 h-8 w-full accent-[#d4a85a] compact:mt-1 compact:h-7 land:mt-0 land:h-5"
           />
           <div className="flex justify-between text-[12px] text-ink/55">
-            <span>Podium {fmtHeight(PANO_FLOORS.at(-1).height)}</span>
-            <span>Terrace {fmtHeight(PANO_FLOORS[0].height)}</span>
+            <span>Podium {PANO_FLOORS.at(-1).heightLabel}</span>
+            <span>Terrace {PANO_FLOORS[0].heightLabel}</span>
           </div>
         </Chrome>
         <div className="flex items-center justify-center gap-2 px-3 pb-6 land:shrink-0 land:pt-2 land:pl-0">
@@ -176,7 +174,7 @@ export default function Views() {
           <p className="eyebrow">You Are Viewing</p>
           <p className="mt-1.5 font-display text-[22px] font-semibold">{floor.label}</p>
           <p className="mt-0.5 text-[13px] text-ink/65">
-            Height: {fmtHeight(floor.height)} · {modeLabel} Light
+            Height: {floor.heightLabel} · {modeLabel} Light
           </p>
           <p className="mt-2.5 flex items-center gap-1.5 text-[13px] font-medium text-gold">
             Click to view floor plans <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
@@ -253,7 +251,7 @@ function FloorSlider({ floorIndex, onChange }) {
         aria-valuemin={0}
         aria-valuemax={last}
         aria-valuenow={last - floorIndex}
-        aria-valuetext={`${PANO_FLOORS[floorIndex].label}, ${fmtHeight(PANO_FLOORS[floorIndex].height)}`}
+        aria-valuetext={`${PANO_FLOORS[floorIndex].label}, ${PANO_FLOORS[floorIndex].heightLabel}`}
         onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -271,7 +269,7 @@ function FloorSlider({ floorIndex, onChange }) {
           className="pointer-events-none absolute right-[calc(100%+14px)] -translate-y-1/2 whitespace-nowrap rounded-full bg-gold px-3 py-1 text-[12px] font-semibold text-[#1a130d]"
           style={{ top: `${pct}%` }}
         >
-          {floor.label} · {fmtHeight(floor.height)}
+          {floor.label} · {floor.heightLabel}
         </span>
       </div>
       <span className="mb-3 text-[12px] font-semibold tracking-[0.12em] text-ink/55">PODIUM</span>
